@@ -50,6 +50,40 @@ const isRequestTooLarge = (request: Request): boolean => {
   );
 };
 
+/**
+ * Reads the body but stops pulling from the stream as soon as it exceeds
+ * `limit`, so a client that omits Content-Length cannot make the handler
+ * buffer an arbitrarily large upload. Returns `null` when over the limit.
+ */
+const readBodyWithinLimit = async (
+  request: Request,
+  limit: number
+): Promise<Uint8Array | null> => {
+  const reader = request.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
+};
+
 export const createContactHandler = ({
   sendEmail,
   rateLimiter,
@@ -74,9 +108,9 @@ export const createContactHandler = ({
     try {
       const body = isRequestTooLarge(request)
         ? null
-        : await request.arrayBuffer();
+        : await readBodyWithinLimit(request, MAX_CONTACT_REQUEST_BYTES);
 
-      if (!body || body.byteLength > MAX_CONTACT_REQUEST_BYTES) {
+      if (!body) {
         return jsonResponse(
           { ok: false, message: messages.requestTooLarge },
           { status: 413 }

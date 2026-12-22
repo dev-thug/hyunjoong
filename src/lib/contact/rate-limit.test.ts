@@ -50,3 +50,22 @@ test("falls back to host when forwarded ip is unavailable", () => {
 
   assert.equal(getContactRequestIdentifier(headers), "host:hyunjoong.kim");
 });
+
+test("bounds the number of tracked clients by dropping expired, then oldest, windows", () => {
+  const rateLimiter = createContactRateLimiter(2);
+  const exhaust = (identifier: string, now: number) => {
+    for (let index = 0; index < CONTACT_RATE_LIMIT.maxRequests; index += 1) {
+      rateLimiter.isAllowed(identifier, now);
+    }
+  };
+
+  exhaust("first", 1000);
+  exhaust("second", 2000);
+  assert.equal(rateLimiter.isAllowed("first", 3000), false);
+  assert.equal(rateLimiter.isAllowed("second", 3000), false);
+
+  // A third client arrives while both windows are live: the oldest is forgotten.
+  assert.equal(rateLimiter.isAllowed("third", 3000), true);
+  assert.equal(rateLimiter.isAllowed("second", 3000), false);
+  assert.equal(rateLimiter.isAllowed("first", 3000), true);
+});

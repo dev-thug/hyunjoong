@@ -218,3 +218,59 @@ test("rejects oversized bodies with or without a Content-Length header", async (
   assert.equal(declared.bodyUsed, false);
   assert.deepEqual(sent, []);
 });
+
+test("stops reading an undeclared body as soon as it passes the limit", async () => {
+  const { handler, sent } = createHarness();
+  const chunk = new TextEncoder().encode("x".repeat(1_024));
+  let pulledBytes = 0;
+  let cancelled = false;
+  const endless = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulledBytes += chunk.byteLength;
+      controller.enqueue(chunk);
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+
+  const response = await handler(
+    new Request("https://hyunjoong.kim/api/contact", {
+      method: "POST",
+      body: endless,
+      duplex: "half",
+      headers: { origin: "https://hyunjoong.kim", host: "hyunjoong.kim" },
+    } as RequestInit)
+  );
+
+  assert.equal(response.status, 413);
+  assert.equal(cancelled, true);
+  assert.ok(pulledBytes <= 16 * 1_024, `pulled ${pulledBytes} bytes`);
+  assert.deepEqual(sent, []);
+});
+
+test("accepts a body of exactly the size limit and rejects one byte more", async () => {
+  const { handler } = createHarness();
+  const json = JSON.stringify(VALID_INQUIRY);
+  const atLimit = json + " ".repeat(8_192 - json.length);
+
+  assert.equal((await handler(createRequest(atLimit))).status, 200);
+  assert.equal((await handler(createRequest(`${atLimit} `))).status, 413);
+});
+
+test("counts honeypot submissions against the rate limit", async () => {
+  const { handler, sent } = createHarness();
+  const honeypot = JSON.stringify({ ...VALID_INQUIRY, company: "bot company" });
+
+  for (let index = 0; index < CONTACT_RATE_LIMIT.maxRequests; index += 1) {
+    assert.equal((await handler(createRequest(honeypot))).status, 200);
+  }
+
+  assert.equal((await handler(createRequest(honeypot))).status, 429);
+  assert.equal(
+    (await handler(createRequest(JSON.stringify(VALID_INQUIRY)))).status,
+    429
+  );
+  assert.deepEqual(sent, []);
+});
+

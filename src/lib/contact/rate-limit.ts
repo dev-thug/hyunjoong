@@ -8,6 +8,10 @@ export const CONTACT_RATE_LIMIT = {
   windowMs: 60 * 60 * 1000,
 } as const;
 
+// Upper bound on tracked clients, so a flood of distinct identifiers cannot
+// grow the map for the lifetime of a warm instance.
+const MAX_TRACKED_IDENTIFIERS = 5_000;
+
 interface RateLimitEntry {
   readonly count: number;
   readonly resetAt: number;
@@ -17,13 +21,25 @@ export interface ContactRateLimiter {
   readonly isAllowed: (identifier: string, now?: number) => boolean;
 }
 
-export const createContactRateLimiter = (): ContactRateLimiter => {
+export const createContactRateLimiter = (
+  maxTrackedIdentifiers = MAX_TRACKED_IDENTIFIERS
+): ContactRateLimiter => {
   const entries = new Map<string, RateLimitEntry>();
 
   const isAllowed = (identifier: string, now = Date.now()): boolean => {
     const entry = entries.get(identifier);
 
     if (!entry || entry.resetAt <= now) {
+      entries.delete(identifier);
+      if (entries.size >= maxTrackedIdentifiers) {
+        for (const [key, tracked] of entries) {
+          if (tracked.resetAt <= now) entries.delete(key);
+        }
+        // Still full of live windows: forget the one that started first.
+        if (entries.size >= maxTrackedIdentifiers) {
+          entries.delete(entries.keys().next().value as string);
+        }
+      }
       entries.set(identifier, {
         count: 1,
         resetAt: now + CONTACT_RATE_LIMIT.windowMs,

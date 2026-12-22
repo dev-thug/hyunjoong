@@ -50,3 +50,8 @@ test("breaks equal weights by header order and reads only an exact q parameter",
   assert.equal(negotiateLocale("en; q=0.1,ko;q=0.5"), "en");
   assert.equal(negotiateLocale("en;q ,ko;q=0.5"), "ko");
 });
+
+test("ranks a repeated tag by its last position among equal weights", () => {
+  assert.equal(negotiateLocale("ko,en,ko"), "en");
+  assert.equal(negotiateLocale("en,ko,en"), "ko");
+});

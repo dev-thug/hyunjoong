@@ -63,6 +63,6 @@ export const config = {
   // select a server-rendered language. Internal/API/static paths, including
   // root machine-readable text/XML routes and image files, stay excluded.
   matcher: [
-    "/((?!api(?:/|$)|_next/|_vercel/|.*\\.(?:avif|bmp|css|gif|ico|jpe?g|js|map|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)$).*)",
+    "/((?!api(?:/|$)|_next/|_vercel/|.*\\.(?:avif|bmp|css|gif|ico|jpe?g|js|json|map|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)$).*)",
   ],
 };

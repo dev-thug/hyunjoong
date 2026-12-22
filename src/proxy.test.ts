@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { NextRequest } from "next/server";
 import test from "node:test";
 import { config, proxy } from "./proxy";
@@ -164,4 +166,28 @@ test("tags localized requests with their path locale", () => {
     response.headers.get("x-middleware-request-x-request-locale"),
     "en"
   );
+});
+
+test("never sends a file that exists under public/ through the locale redirect", () => {
+  const publicDir = join(process.cwd(), "public");
+  const publicPaths = readdirSync(publicDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map(
+      (entry) =>
+        `/${relative(publicDir, join(entry.parentPath, entry.name)).split(sep).join("/")}`
+    );
+
+  assert.ok(publicPaths.length > 0);
+  for (const publicPath of publicPaths) {
+    assert.equal(matchesLocaleProxy(publicPath), false, publicPath);
+  }
+  // JSON has no file in public/ today but is a common drop-in (e.g. app links).
+  assert.equal(matchesLocaleProxy("/.well-known/assetlinks.json"), false);
+});
+
+test("treats only a whole first segment as a locale prefix", () => {
+  const response = proxy(new NextRequest("https://example.test/korean"));
+
+  assert.equal(response.status, 307);
+  assert.equal(new URL(response.headers.get("location") ?? "").pathname, "/ko/korean");
 });
