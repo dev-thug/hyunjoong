@@ -30,7 +30,7 @@ const PrevNextLink = ({
   return (
     <Link
       href={target.href}
-      className={`group flex-1 p-4 rounded-lg border border-gray-800 hover:border-gray-700 focus-visible:ring-2 focus-visible:ring-white/20 outline-none transition-colors duration-200${isNext ? " text-right" : ""}`}
+      className={`group flex-1 p-4 rounded-lg border border-gray-800 hover:border-gray-700 transition-colors duration-200${isNext ? " text-right" : ""}`}
       aria-label={`${label}: ${target.title}`}
     >
       <span

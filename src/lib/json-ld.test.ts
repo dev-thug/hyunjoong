@@ -104,6 +104,7 @@ const personReference = (lang: "ko" | "en") => ({
   "@type": "Person",
   "@id": `${baseUrl}/#person`,
   name: lang === "ko" ? "김현중" : "Hyunjoong Kim",
+  alternateName: lang === "ko" ? "Hyunjoong Kim" : "김현중",
   url: `${baseUrl}/${lang}/profile`,
   jobTitle: lang === "ko" ? "소프트웨어 엔지니어" : "Software Engineer",
   sameAs: [

@@ -105,6 +105,8 @@ export const buildSitePerson = (baseUrl: string, lang: Locale = "en") => {
 /**
  * Compact Person node for bylines. It shares the canonical `@id`, so the full
  * entity published on the home and profile pages stays the single definition.
+ * `alternateName` stays here too: it ties the Korean and English names together
+ * for engines that read one article only.
  */
 export const buildPersonReference = (baseUrl: string, lang: Locale) => {
   const normalizedBaseUrl = withoutTrailingSlash(baseUrl);
@@ -114,6 +116,7 @@ export const buildPersonReference = (baseUrl: string, lang: Locale) => {
     "@type": "Person",
     "@id": `${normalizedBaseUrl}/#person`,
     name: profile.name,
+    alternateName: profile.alternateName,
     url: `${normalizedBaseUrl}/${lang}/profile`,
     jobTitle: profile.jobTitle,
     sameAs: [...PERSON_SAME_AS],
