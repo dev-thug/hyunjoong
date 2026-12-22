@@ -38,24 +38,32 @@ Tests use Node's built-in test runner through `tsx`. GitHub Actions runs `npm ru
 src/
 ├── app/                        # Next.js App Router
 │   ├── [lang]/                 # Dynamic i18n routing (ko, en)
-│   │   ├── layout.tsx          # Root layout with fonts, metadata, nav
+│   │   ├── layout.tsx          # Root layout with metadata, nav
 │   │   ├── page.tsx            # Home page
-│   │   ├── blog/               # Blog listing + [slug] detail pages
+│   │   ├── blog/               # Blog listing, pagination, search + [slug] detail pages
 │   │   ├── projects/           # Project listing + [slug] detail pages
-│   │   └── profile/            # Profile/about page
+│   │   ├── profile/            # Profile/about page
+│   │   ├── contact/            # Contact form page
+│   │   └── feed.xml/           # Per-locale RSS feed (prerendered)
+│   ├── api/contact/            # Contact form endpoint
+│   ├── llms.txt/, llms-full.txt/ # Static AI-discovery indexes
+│   ├── fonts.ts                # Shared next/font declarations (both root documents import it)
 │   ├── globals.css             # Global styles, animations, highlight.js theme
-│   ├── robots.ts               # Dynamic robots.txt generation
-│   └── sitemap.ts              # Dynamic XML sitemap generation
+│   ├── robots.ts               # robots.txt generation
+│   └── sitemap.ts              # XML sitemap generation
 ├── components/
-│   ├── layout/                 # Navigation, Footer, LanguageSwitcher
+│   ├── layout/                 # Navigation, Footer, LanguageSwitcher, PageShell, Breadcrumbs, PrevNextNav
 │   ├── sections/               # HeroSection, AboutSection, BlogSection, ProjectsSection
+│   ├── blog/                   # BlogListing, BlogToc, post category classes
+│   ├── projects/               # ProjectCover (shared cover image + aspect ratio)
+│   ├── contact/                # ContactForm
 │   └── mdx/                    # CodeBlock, BlogImage, ImageGallery, Giscus
 ├── content/
 │   ├── posts/                  # Blog posts as MDX ({slug}.{lang}.mdx)
 │   └── projects/               # Project pages as MDX ({slug}.{lang}.mdx)
 ├── constants/                  # Navigation links, social links, brand info
 ├── dictionaries/               # i18n translations (ko.json, en.json)
-├── lib/                        # Utility functions (posts.ts, projects.ts)
+├── lib/                        # posts.ts, projects.ts, content-utils.ts, metadata/, json-ld.ts, contact/
 ├── types/                      # TypeScript type definitions
 ├── i18n-config.ts              # Locale config: { defaultLocale: 'ko', locales: ['ko', 'en'] }
 ├── get-dictionary.ts           # Server-side dictionary loader
@@ -91,12 +99,12 @@ export const metadata = {
   date: "2025-01-15",
   readTime: "8 min",
   lang: "ko",                 // "ko" | "en"
-  keywords: "next.js, react", // Optional, comma-separated
+  keywords: ["next.js", "react"], // Required, non-empty string array
   hidden: false,              // Optional, excludes from listings
 };
 ```
 
-Metadata is parsed via regex in `src/lib/posts.ts` — not via `gray-matter` frontmatter. This means the `export const metadata = { ... };` block format must be preserved exactly.
+Metadata is parsed via regex in `src/lib/content-utils.ts` (shared by `posts.ts`, `projects.ts`, and the `scripts/validate-content.ts` CLI) — not via `gray-matter` frontmatter. This means the `export const metadata = { ... };` block format must be preserved exactly.
 
 ### MDX Components
 
@@ -112,8 +120,11 @@ TypeScript path alias `@/*` maps to `./src/*`. Always use `@/` imports.
 
 ### Fonts
 
-- **Inter** (300/400/600) — Body text, via CSS variable `--font-inter`
-- **Montserrat** (300/400/500/700/900) — Headings and brand, via `--font-montserrat`
+Fonts are declared once in `src/app/fonts.ts`; `[lang]/layout.tsx` and `global-not-found.tsx` both import from it.
+
+- **Inter** (variable weight) — Body text, via CSS variable `--font-inter`
+- **Montserrat** (variable weight) — Headings and brand, via `--font-montserrat`
+- **Noto Sans KR** (400, not preloaded) — Korean webfont fallback after the system Korean fonts, via `--font-noto-sans-kr`
 
 ### Styling Conventions
 
@@ -149,7 +160,8 @@ TypeScript path alias `@/*` maps to `./src/*`. Always use `@/` imports.
 - Layout components go in `src/components/layout/`
 - Section components (home page sections) go in `src/components/sections/`
 - MDX-specific components go in `src/components/mdx/`
-- Each subdirectory has a barrel `index.ts` for exports
+- Import components by file path (`@/components/layout/Footer`); there are no barrel `index.ts` files
+- Shared page building blocks: `PageShell` (the single `<main>` landmark), `Breadcrumbs` (adds the home crumb itself), `PrevNextNav`, and `JsonLd` for structured data
 
 ### Static Generation
 
@@ -157,7 +169,7 @@ Pages use `generateStaticParams()` for static generation at build time. Blog and
 
 ### Caching
 
-Library functions in `src/lib/` use React's `cache()` for request-level deduplication during server rendering.
+`createContentLoader` in `src/lib/content-utils.ts` reads and parses each MDX collection once per process in production and keeps the result in module scope; outside production it falls back to React's `cache()`, so edits show up on the next render. Treat the arrays returned by `getAllPosts()` / `getAllProjects()` as read-only — they are shared across requests.
 
 ### Production Branch and Deployment
 
@@ -175,6 +187,9 @@ NEXT_PUBLIC_BASE_URL=https://hyunjoong.kim
 NEXT_PUBLIC_GISCUS_REPO=<github-username/repo>
 NEXT_PUBLIC_GISCUS_REPO_ID=<repo-id>
 NEXT_PUBLIC_GISCUS_CATEGORY_ID=<category-id>
+RESEND_API_KEY=<resend-api-key>            # Contact form (server only)
+CONTACT_TO_EMAIL=<inbox-address>
+CONTACT_FROM_EMAIL=<verified-sender>
 ```
 
 ## Adding Content
@@ -201,9 +216,9 @@ NEXT_PUBLIC_GISCUS_CATEGORY_ID=<category-id>
 
 ## Common Pitfalls
 
-- MDX metadata uses `export const metadata = { ... };` format — not YAML frontmatter. The regex parser in `posts.ts` expects this exact format.
+- MDX metadata uses `export const metadata = { ... };` format — not YAML frontmatter. The regex parser in `content-utils.ts` expects this exact format.
 - All values in the metadata export must use double quotes (the regex matches `"([^"]+)"`).
-- The `keywords` field must be a non-empty string array. Legacy string values have been migrated.
+- The `keywords` field must be a non-empty string array. Comma-separated strings are no longer accepted.
 - `hidden: true` is a boolean (not a string) in the metadata export.
 - Tailwind v4 does not use a `tailwind.config.js` — configuration is CSS-first via `globals.css`.
 - No Prettier is configured. Code formatting relies on ESLint rules.
