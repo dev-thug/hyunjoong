@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { getSiteBaseUrl } from "@/lib/site-config";
 import Breadcrumbs from "./Breadcrumbs";
 
 const render = (lang: "ko" | "en") =>
@@ -31,14 +32,11 @@ test("prepends the localized home crumb to the visible trail", () => {
 });
 
 test("emits a BreadcrumbList that matches the visible trail, home first", () => {
+  const home = `${getSiteBaseUrl()}/ko`;
+
   assert.deepEqual(jsonLd(render("ko")).itemListElement, [
-    { "@type": "ListItem", position: 1, name: "홈", item: "https://hyunjoong.kim/ko" },
-    { "@type": "ListItem", position: 2, name: "Blog", item: "https://hyunjoong.kim/ko/blog" },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: "A post",
-      item: "https://hyunjoong.kim/ko/blog/a-post",
-    },
+    { "@type": "ListItem", position: 1, name: "홈", item: home },
+    { "@type": "ListItem", position: 2, name: "Blog", item: `${home}/blog` },
+    { "@type": "ListItem", position: 3, name: "A post", item: `${home}/blog/a-post` },
   ]);
 });
