@@ -1,10 +1,8 @@
-import { Github, Linkedin, Twitter } from "lucide-react";
 import Link from "@/components/IntentLink";
-import { SOCIAL_LINKS, BRAND, getContactHref } from "@/constants";
+import SocialLinks from "@/components/layout/SocialLinks";
+import { BRAND, getContactHref } from "@/constants";
 import { getDictionary } from "@/get-dictionary";
 import type { Locale } from "@/i18n-config";
-
-const SOCIAL_ICONS = [Github, Linkedin, Twitter] as const;
 
 const FOOTER_CTA = { main: "LET'S", sub: "TALK." } as const;
 
@@ -34,21 +32,7 @@ const Footer = async ({ lang }: FooterProps) => {
 
         <div className="text-left md:text-right w-full md:w-auto">
           <div className="flex gap-3 justify-start md:justify-end mb-6 md:mb-8">
-            {SOCIAL_LINKS.map((link, i) => {
-              const Icon = SOCIAL_ICONS[i];
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-11 h-11 md:w-12 md:h-12 rounded-full border border-gray-800 flex items-center justify-center text-gray-500 hover:text-white hover:border-white/20 transition-all"
-                  aria-label={link.ariaLabel}
-                >
-                  <Icon size={18} />
-                </a>
-              );
-            })}
+            <SocialLinks linkClassName="w-11 h-11 md:w-12 md:h-12 text-gray-500" />
           </div>
           <div className="text-[10px] text-white font-mono flex justify-between md:justify-end gap-4 md:gap-8">
             <span>

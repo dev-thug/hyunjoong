@@ -52,7 +52,7 @@ src/
 │   ├── robots.ts               # robots.txt generation
 │   └── sitemap.ts              # XML sitemap generation
 ├── components/
-│   ├── layout/                 # Navigation, Footer, LanguageSwitcher, PageShell, Breadcrumbs, PrevNextNav
+│   ├── layout/                 # Navigation, Footer, LanguageSwitcher, PageShell, Breadcrumbs, PrevNextNav, SocialLinks
 │   ├── sections/               # HeroSection, AboutSection, BlogSection, ProjectsSection
 │   ├── blog/                   # BlogListing, BlogToc, post category classes
 │   ├── projects/               # ProjectCover (shared cover image + aspect ratio)

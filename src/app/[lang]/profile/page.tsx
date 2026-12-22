@@ -1,10 +1,11 @@
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import SocialLinks from "@/components/layout/SocialLinks";
 import JsonLd from "@/components/JsonLd";
-import { Mail, Github, Linkedin, Twitter } from "lucide-react";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { getContactHref, SOCIAL_LINKS } from "@/constants";
+import { getContactHref } from "@/constants";
 import { getPublicProfile } from "@/data/public-profile";
 import { getDictionary } from "@/get-dictionary";
 import type { Metadata } from "next";
@@ -13,9 +14,6 @@ import { buildLocalizedPageMetadata } from "@/lib/metadata/localized-page";
 import { getRouteLocale } from "@/lib/route-locale";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { buildProfilePageSchema } from "@/lib/json-ld";
-
-// Same order as SOCIAL_LINKS.
-const SOCIAL_ICONS = [Github, Linkedin, Twitter] as const;
 
 const SectionEyebrow = ({
   as: Tag = "span",
@@ -248,21 +246,7 @@ export default async function ProfilePage({
               </Link>
 
               <div className="flex gap-3">
-                {SOCIAL_LINKS.map((link, i) => {
-                  const Icon = SOCIAL_ICONS[i];
-                  return (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all"
-                      aria-label={link.ariaLabel}
-                    >
-                      <Icon size={18} />
-                    </a>
-                  );
-                })}
+                <SocialLinks linkClassName="w-10 h-10 md:w-12 md:h-12 text-gray-400" />
               </div>
             </div>
           </div>
