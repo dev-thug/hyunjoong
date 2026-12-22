@@ -10,7 +10,6 @@ import {
 } from "./shared";
 
 type DetailSection = "blog" | "projects";
-type OpenGraphType = "article" | "website";
 
 interface BuildContentDetailMetadataOptions {
   lang: Locale;
@@ -20,12 +19,11 @@ interface BuildContentDetailMetadataOptions {
   description: string;
   availableLocales: LocaleAvailability;
   image?: string;
-  openGraphType?: OpenGraphType;
   publishedTime?: string;
   modifiedTime?: string;
-  /** `article:section`, emitted only for `openGraphType: "article"`. */
+  /** `article:section`, emitted only for blog posts. */
   articleSection?: string;
-  /** `article:tag`, emitted only for `openGraphType: "article"`. */
+  /** `article:tag`, emitted only for blog posts. */
   articleTags?: readonly string[];
   noIndex?: boolean;
 }
@@ -38,7 +36,6 @@ export const buildContentDetailMetadata = ({
   description,
   availableLocales,
   image,
-  openGraphType = "website",
   publishedTime,
   modifiedTime,
   articleSection,
@@ -48,6 +45,7 @@ export const buildContentDetailMetadata = ({
   const baseUrl = getSiteBaseUrl();
   const path = `/${section}/${slug}`;
   const canonical = `${baseUrl}/${lang}${path}`;
+  const isArticle = section === "blog";
 
   return {
     title,
@@ -56,19 +54,19 @@ export const buildContentDetailMetadata = ({
     alternates: {
       canonical,
       languages: buildHreflangLanguages(baseUrl, path, availableLocales),
-      ...(section === "blog" ? { types: buildBlogFeedTypes(baseUrl, lang) } : {}),
+      ...(isArticle ? { types: buildBlogFeedTypes(baseUrl, lang) } : {}),
     },
     ...buildSocialMetadata({
       lang,
       title,
       description,
       url: canonical,
-      type: openGraphType,
+      type: isArticle ? "article" : "website",
       image,
       article: {
         ...(publishedTime ? { publishedTime } : {}),
         ...(modifiedTime ? { modifiedTime } : {}),
-        ...(openGraphType === "article"
+        ...(isArticle
           ? {
               authors: [`${baseUrl}/${lang}/profile`],
               ...(articleSection ? { section: articleSection } : {}),

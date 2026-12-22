@@ -5,7 +5,7 @@ export type LiquidBackgroundLoadState =
   | "loaded"
   | "failed";
 
-export type LiquidBackgroundLoadEvent =
+type LiquidBackgroundLoadEvent =
   | "schedule"
   | "cancelSchedule"
   | "beginImport"

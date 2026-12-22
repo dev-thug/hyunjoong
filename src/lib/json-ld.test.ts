@@ -218,19 +218,17 @@ test("builds an identifiable project CreativeWork with a referenced creator", ()
   });
 });
 
-test("adds optional project fields and falls back to the ad copy", () => {
+test("adds optional project fields", () => {
   const schema = buildProjectSchema({
     baseUrl,
     project: {
       ...project,
-      description: "",
       tags: [],
       updatedAt: "2026-10-01",
       serviceUrl: "https://mamma.im",
     },
   });
 
-  assert.equal(schema.description, "육아 기록 앱");
   assert.equal(schema.dateModified, "2026-10-01");
   assert.deepEqual(schema.sameAs, ["https://mamma.im"]);
   assert.equal("keywords" in schema, false);

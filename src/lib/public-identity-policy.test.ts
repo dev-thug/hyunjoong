@@ -24,21 +24,19 @@ const readDictionary = (locale: "ko" | "en"): Dictionary =>
 const publicIdentityText = (locale: "ko" | "en"): string[] => {
   const dictionary = readDictionary(locale);
   const profile = getPublicProfile(locale);
-  const homeMetadata = getDeveloperSearchMetadata(locale, "home");
-  const profileMetadata = getDeveloperSearchMetadata(locale, "profile");
+  const pageMetadata = (["home", "profile", "projects", "blog", "contact"] as const)
+    .map((surface) => getDeveloperSearchMetadata(locale, surface))
+    .flatMap(({ title, description }) => [title, description]);
 
   return [
     dictionary.hero.role_title,
     dictionary.hero.role_description,
     dictionary.hero.architecture,
-    homeMetadata.title,
-    homeMetadata.description,
     dictionary.hero.open_for_ventures,
     dictionary.about.description,
     dictionary.about.focus_value,
     dictionary.projects.page_subtitle,
-    profileMetadata.title,
-    profileMetadata.description,
+    ...pageMetadata,
     ...profile.introParagraphs,
     dictionary.profile.current_focus_cta,
     profile.jobTitle,

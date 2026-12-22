@@ -1,7 +1,7 @@
 import type { ContactEmailConfig } from "./config";
 import type { ContactPayload } from "./validation";
 
-export interface ContactEmailContent {
+interface ContactEmailContent {
   readonly subject: string;
   readonly text: string;
   readonly html: string;

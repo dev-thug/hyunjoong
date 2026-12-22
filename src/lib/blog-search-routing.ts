@@ -1,7 +1,7 @@
 import { i18n } from "@/i18n-config";
 import { parseSearchQuery } from "@/lib/search-query";
 
-export type BlogSearchRouteDecision =
+type BlogSearchRouteDecision =
   | { readonly type: "rewrite"; readonly pathname: string; readonly query: string }
   | { readonly type: "redirect"; readonly pathname: string; readonly query?: string };
 

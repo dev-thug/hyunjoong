@@ -69,6 +69,7 @@ interface SocialMetadataOptions {
   url: string;
   type: "website" | "profile" | "article";
   image?: string;
+  imageAlt?: string;
   article?: {
     publishedTime?: string;
     modifiedTime?: string;
@@ -85,6 +86,7 @@ export const buildSocialMetadata = ({
   url,
   type,
   image = DEFAULT_OG_IMAGE,
+  imageAlt = `${title} — ${SITE_NAME}`,
   article,
 }: SocialMetadataOptions): Pick<Metadata, "openGraph" | "twitter"> => ({
   openGraph: {
@@ -98,7 +100,7 @@ export const buildSocialMetadata = ({
     images: [
       {
         url: image,
-        alt: `${title} — ${SITE_NAME}`,
+        alt: imageAlt,
         ...(image === DEFAULT_OG_IMAGE ? { width: 1200, height: 630 } : {}),
       },
     ],

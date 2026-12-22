@@ -200,14 +200,3 @@ test("search finds a post by a keyword that appears nowhere else", () => {
   assert.deepEqual(slugs("zz-no-such-topic-zz"), []);
   assert.equal(searchPosts(posts, "   "), posts);
 });
-
-test("a post published in one locale only reports just that locale", async () => {
-  const koSlugs = new Set((await getAllPosts("ko")).map((post) => post.slug));
-  const enSlugs = new Set((await getAllPosts("en")).map((post) => post.slug));
-  const koOnly = [...koSlugs].find((slug) => !enSlugs.has(slug));
-  const paired = [...koSlugs].find((slug) => enSlugs.has(slug));
-  assert.ok(koOnly && paired);
-
-  assert.deepEqual(await getAvailablePostLocales(koOnly), ["ko"]);
-  assert.deepEqual((await getAvailablePostLocales(paired)).sort(), ["en", "ko"]);
-});

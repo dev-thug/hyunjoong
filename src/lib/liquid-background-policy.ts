@@ -3,7 +3,7 @@ const LIQUID_BACKGROUND_RENDER_SCALE = 0.65;
 const LIQUID_BACKGROUND_TARGET_FPS = 30;
 const LIQUID_BACKGROUND_MAX_PIXELS = 1_000_000;
 
-export interface LiquidBackgroundCapabilities {
+interface LiquidBackgroundCapabilities {
   readonly prefersReducedMotion: boolean;
   readonly saveData: boolean;
   readonly webglSupported: boolean;
@@ -12,7 +12,7 @@ export interface LiquidBackgroundCapabilities {
   readonly effectiveConnectionType?: string;
 }
 
-export interface CanvasSize {
+interface CanvasSize {
   readonly width: number;
   readonly height: number;
 }

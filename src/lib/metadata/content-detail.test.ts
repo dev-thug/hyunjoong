@@ -17,7 +17,6 @@ const article = {
   title: "신뢰할 수 있는 AI 에이전트",
   description: "운영 가능한 에이전트 설계",
   availableLocales: { ko: true, en: true },
-  openGraphType: "article",
   publishedTime: "2026-08-09",
 } as const;
 

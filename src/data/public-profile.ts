@@ -15,7 +15,7 @@ interface PublicProfileExperience {
   readonly description: string;
 }
 
-export interface LocalizedPublicProfile {
+interface LocalizedPublicProfile {
   readonly name: string;
   readonly alternateName: string;
   readonly jobTitle: string;

@@ -1,8 +1,7 @@
+import type { Locale } from "@/i18n-config";
 import { isRecord, type ContactValidationMessages } from "./validation";
 
-export type ContactApiLocale = "ko" | "en";
-
-export interface ContactApiMessages {
+interface ContactApiMessages {
   readonly genericError: string;
   readonly forbidden: string;
   readonly invalidInput: string;
@@ -11,7 +10,7 @@ export interface ContactApiMessages {
   readonly validation: ContactValidationMessages;
 }
 
-const CONTACT_API_MESSAGES: Record<ContactApiLocale, ContactApiMessages> = {
+const CONTACT_API_MESSAGES: Record<Locale, ContactApiMessages> = {
   ko: {
     genericError: "문의 전송 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     forbidden: "허용되지 않은 요청입니다.",
@@ -52,12 +51,12 @@ const CONTACT_API_MESSAGES: Record<ContactApiLocale, ContactApiMessages> = {
 };
 
 export const getContactApiMessages = (
-  locale: ContactApiLocale
+  locale: Locale
 ): ContactApiMessages => {
   return CONTACT_API_MESSAGES[locale];
 };
 
-export const getContactPayloadLocale = (payload: unknown): ContactApiLocale => {
+export const getContactPayloadLocale = (payload: unknown): Locale => {
   if (!isRecord(payload)) {
     return "ko";
   }

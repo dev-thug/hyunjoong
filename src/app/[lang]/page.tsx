@@ -5,19 +5,15 @@ import HeroSection from "@/components/sections/HeroSection";
 import AboutSection from "@/components/sections/AboutSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import BlogSection from "@/components/sections/BlogSection";
-import { SOCIAL_LINK_MAP } from "@/constants";
 import { getPublicProfile } from "@/data/public-profile";
 import { getDictionary } from "@/get-dictionary";
-import {
-  DEFAULT_OG_IMAGE,
-  SITE_NAME,
-  getSiteBaseUrl,
-} from "@/lib/site-config";
+import { getSiteBaseUrl } from "@/lib/site-config";
 import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import {
   getIndexableRobots,
   OPEN_GRAPH_LOCALE,
   buildHreflangLanguages,
+  buildSocialMetadata,
 } from "@/lib/metadata/shared";
 import { buildSitePerson, buildWebsiteSchema } from "@/lib/json-ld";
 import { getRouteLocale } from "@/lib/route-locale";
@@ -31,6 +27,15 @@ export async function generateMetadata({
   const searchMetadata = getDeveloperSearchMetadata(lang, "home");
   const profile = getPublicProfile(lang);
   const baseUrl = getSiteBaseUrl();
+  const url = `${baseUrl}/${lang}`;
+  const { openGraph, twitter } = buildSocialMetadata({
+    lang,
+    title: searchMetadata.title,
+    description: searchMetadata.description,
+    url,
+    type: "website",
+    imageAlt: `${profile.name} — ${profile.jobTitle}`,
+  });
 
   return {
     title: { absolute: searchMetadata.title },
@@ -38,33 +43,14 @@ export async function generateMetadata({
     keywords: [...searchMetadata.keywords],
     robots: getIndexableRobots(),
     alternates: {
-      canonical: `${baseUrl}/${lang}`,
+      canonical: url,
       languages: buildHreflangLanguages(baseUrl, ""),
     },
     openGraph: {
-      type: "website",
-      siteName: SITE_NAME,
-      title: searchMetadata.title,
-      description: searchMetadata.description,
-      url: `${baseUrl}/${lang}`,
-      locale: OPEN_GRAPH_LOCALE[lang],
+      ...openGraph,
       alternateLocale: [OPEN_GRAPH_LOCALE[lang === "ko" ? "en" : "ko"]],
-      images: [
-        {
-          url: DEFAULT_OG_IMAGE,
-          alt: `${profile.name} — ${profile.jobTitle}`,
-          width: 1200,
-          height: 630,
-        },
-      ],
     },
-    twitter: {
-      card: "summary_large_image",
-      creator: SOCIAL_LINK_MAP.x.handle,
-      title: searchMetadata.title,
-      description: searchMetadata.description,
-      images: [DEFAULT_OG_IMAGE],
-    },
+    twitter,
   };
 }
 

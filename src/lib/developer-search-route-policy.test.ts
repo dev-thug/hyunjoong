@@ -36,7 +36,6 @@ test("connects valid blog pagination metadata to its page-number policy", () => 
   );
   assert.match(source, /title:\s*searchMetadata\.title/);
   assert.match(source, /description:\s*searchMetadata\.description/);
-  assert.match(source, /absoluteTitle:\s*true/);
 });
 
 test("keeps the unfiltered blog listing independent from search parameters", () => {

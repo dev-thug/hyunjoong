@@ -249,7 +249,7 @@ export const buildProjectSchema = ({
     "@type": "CreativeWork",
     "@id": `${projectUrl}#project`,
     name: project.title,
-    description: project.description || project.adCopy,
+    description: project.description,
     url: projectUrl,
     image: toAbsoluteUrl(normalizedBaseUrl, project.image),
     inLanguage: project.lang,

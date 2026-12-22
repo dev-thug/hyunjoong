@@ -69,7 +69,7 @@ test("shows the active query with a clear link and an empty state", () => {
   );
 
   assert.match(markup, /<input[^>]*value="nothing"/);
-  assert.match(markup, /<a[^>]*aria-label="Clear"/);
+  assert.match(markup, /<a[^>]*aria-label="Clear"[^>]*href="\/en\/blog"|<a[^>]*href="\/en\/blog"[^>]*aria-label="Clear"/);
   assert.match(markup, />0 results</);
   assert.match(markup, /No search results found/);
   assert.doesNotMatch(markup, /aria-label="Pagination"/);
@@ -80,6 +80,16 @@ test("offers no clear link on the unfiltered archive", () => {
 
   assert.match(markup, /<input[^>]*value=""/);
   assert.doesNotMatch(markup, /aria-label="Clear"/);
+});
+
+test("submits a search as GET /{lang}/blog?q=, the URL the proxy routes to search", () => {
+  const markup = render({ items: [], currentPage: 1, totalPages: 1, totalItems: 0 });
+  const form = markup.match(/<form\b[^>]*>/)?.[0] ?? "";
+  const input = markup.match(/<input\b[^>]*>/)?.[0] ?? "";
+
+  assert.match(form, /method="get"/);
+  assert.match(form, /action="\/en\/blog"/);
+  assert.match(input, /name="q"/);
 });
 
 test("dictionary templates keep the placeholders the listing substitutes", () => {

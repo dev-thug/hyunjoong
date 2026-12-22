@@ -1,13 +1,13 @@
 import type { Locale } from "@/i18n-config";
 
-export type DeveloperSearchSurface =
+type DeveloperSearchSurface =
   | "home"
   | "profile"
   | "projects"
   | "blog"
   | "contact";
 
-export interface DeveloperSearchMetadata {
+interface DeveloperSearchMetadata {
   readonly title: string;
   readonly description: string;
   readonly keywords: readonly string[];

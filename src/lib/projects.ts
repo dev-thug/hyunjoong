@@ -1,7 +1,7 @@
 import { parseContentDate } from "@/lib/content-date";
 import { promises as fs } from "fs";
 import path from "path";
-import { isSupportedLocale, type Locale } from "@/i18n-config";
+import type { Locale } from "@/i18n-config";
 import type { Project, ProjectMetric } from "@/types";
 import {
   createContentLoader,
@@ -132,10 +132,6 @@ export const getProjectBySlug = async (
  * 모든 프로젝트 가져오기
  */
 export const getAllProjects = async (lang?: string): Promise<Project[]> => {
-  if (lang !== undefined && !isSupportedLocale(lang)) {
-    return [];
-  }
-
   return (await loadProjects()).filter(
     (project) => lang === undefined || project.lang === lang
   );

@@ -64,7 +64,7 @@ export async function generateMetadata({
     slug,
     section: "projects",
     title: project.title,
-    description: project.description || project.adCopy,
+    description: project.description,
     availableLocales: { ko: hasKo, en: hasEn },
     image: project.image,
   });

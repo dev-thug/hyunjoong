@@ -25,7 +25,7 @@ export interface ContactValidationMessages {
   readonly messageTooLong: string;
 }
 
-export type ContactValidationResult =
+type ContactValidationResult =
   | {
       readonly ok: true;
       readonly data: ContactPayload;

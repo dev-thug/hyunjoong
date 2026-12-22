@@ -21,7 +21,7 @@ import { buildContentDetailMetadata } from "@/lib/metadata/content-detail";
 import { buildNotFoundMetadata } from "@/lib/metadata/not-found";
 import { loadRequiredContent } from "@/lib/required-content";
 import { getRouteLocale } from "@/lib/route-locale";
-import { DEFAULT_OG_IMAGE, getSiteBaseUrl } from "@/lib/site-config";
+import { getSiteBaseUrl } from "@/lib/site-config";
 import { buildBlogPostingSchema } from "@/lib/json-ld";
 import { extractTocItems } from "@/lib/toc";
 
@@ -67,8 +67,7 @@ export async function generateMetadata({
       ko: availableLocales.includes("ko"),
       en: availableLocales.includes("en"),
     },
-    image: post.image ?? DEFAULT_OG_IMAGE,
-    openGraphType: "article",
+    image: post.image,
     publishedTime: post.date,
     modifiedTime: post.updatedAt,
     articleSection: post.category,

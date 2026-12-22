@@ -83,3 +83,21 @@ test("collapses distant pages into ellipses around the current page", () => {
   assert.deepEqual(pageSequence(render(5, 10)), ["1", "...", "4", "5", "6", "...", "10"]);
   assert.deepEqual(pageSequence(render(10, 10)), ["1", "...", "9", "10"]);
 });
+
+test("never skips a page without an ellipsis, wherever the current page is", () => {
+  const total = 10;
+
+  for (let current = 1; current <= total; current += 1) {
+    const sequence = pageSequence(render(current, total));
+
+    assert.equal(sequence[0], "1");
+    assert.equal(sequence.at(-1), String(total));
+    assert.ok(sequence.includes(String(current)));
+    for (const [index, item] of sequence.entries()) {
+      const next = sequence[index + 1];
+      if (item !== "..." && next !== undefined && next !== "...") {
+        assert.equal(Number(next), Number(item) + 1, `page ${current}: ${sequence.join(" ")}`);
+      }
+    }
+  }
+});

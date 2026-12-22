@@ -30,7 +30,7 @@ npm run check    # Tests + content gates + lint + typecheck
 npm run verify   # Vercel-safe build gate + production dependency audit
 ```
 
-Tests use Node's built-in test runner through `tsx`. GitHub Actions runs `npm run verify` for pull requests, production-branch pushes, and the weekly scheduled health check.
+Tests use Node's built-in test runner through `tsx`. A test can call a route's page and `generateMetadata` directly when it imports `@/test-utils/route-modules` first (see `src/app/[lang]/routes.test.tsx`); prefer that over matching source text. GitHub Actions runs `npm run verify` for pull requests, production-branch pushes, and the weekly scheduled health check.
 
 ## Project Structure
 
@@ -112,6 +112,7 @@ Custom MDX components are mapped in `src/mdx-components.tsx`. Available custom c
 
 - `<BlogImage>` — Enhanced image with caption and sizing
 - `<ImageGallery>` — Multi-image grid gallery
+- `<ProjectScreenshots>` — Screenshot layout for project pages
 - `<CodeBlock>` — Code blocks with copy button and language badge (auto-applied to `<pre>`)
 
 ### Path Alias
@@ -131,7 +132,7 @@ Fonts are declared once in `src/app/fonts.ts`; `[lang]/layout.tsx` and `global-n
 - Dark theme only (`<html class="dark">`)
 - Tailwind CSS v4 with PostCSS plugin (`@tailwindcss/postcss`)
 - No separate Tailwind config file — uses Tailwind v4's CSS-first configuration in `globals.css`
-- Color palette: zinc-based neutrals with blue, green, purple, amber accents
+- Color palette: zinc-based neutrals with blue, green, purple accents
 - Glassmorphism effects via `.glass-panel` class
 
 ## Development Conventions
@@ -139,7 +140,7 @@ Fonts are declared once in `src/app/fonts.ts`; `[lang]/layout.tsx` and `global-n
 ### TypeScript
 
 - Strict mode enabled
-- Types defined in `src/types/` (blog.ts, navigation.ts, index.ts)
+- Types defined in `src/types/` (blog.ts, navigation.ts, project.ts, index.ts)
 - Use `type` imports where possible
 - Target: ES2017, Module resolution: bundler
 
@@ -160,7 +161,7 @@ Fonts are declared once in `src/app/fonts.ts`; `[lang]/layout.tsx` and `global-n
 - Layout components go in `src/components/layout/`
 - Section components (home page sections) go in `src/components/sections/`
 - MDX-specific components go in `src/components/mdx/`
-- Import components by file path (`@/components/layout/Footer`); there are no barrel `index.ts` files
+- Import components by file path (`@/components/layout/Footer`); only `src/constants` and `src/types` have a barrel `index.ts`
 - Shared page building blocks: `PageShell` (the single `<main>` landmark), `Breadcrumbs` (adds the home crumb itself), `PrevNextNav`, and `JsonLd` for structured data
 
 ### Static Generation
@@ -205,7 +206,7 @@ CONTACT_FROM_EMAIL=<verified-sender>
 ### New Project
 
 1. Create `src/content/projects/{slug}.{lang}.mdx`
-2. Follow the same metadata pattern as blog posts (title, description, tags, metrics)
+2. Use the same `export const metadata` format with the project fields: `id` (`"p7"`), `title`, `adCopy`, `description`, `highlight`, `image`, `lang`, `tags`, `metrics`
 3. Create both language variants for bilingual support
 
 ## External Integrations
@@ -217,7 +218,7 @@ CONTACT_FROM_EMAIL=<verified-sender>
 ## Common Pitfalls
 
 - MDX metadata uses `export const metadata = { ... };` format — not YAML frontmatter. The regex parser in `content-utils.ts` expects this exact format.
-- All values in the metadata export must use double quotes (the regex matches `"([^"]+)"`).
+- All values in the metadata export must use double quotes; escape a quote inside a value as `\"`.
 - The `keywords` field must be a non-empty string array. Comma-separated strings are no longer accepted.
 - `hidden: true` is a boolean (not a string) in the metadata export.
 - Tailwind v4 does not use a `tailwind.config.js` — configuration is CSS-first via `globals.css`.

@@ -120,13 +120,11 @@ export const filterPosts = (
   lang?: string,
   includeHidden = false
 ): Post[] =>
-  lang !== undefined && !isSupportedLocale(lang)
-    ? []
-    : posts.filter(
-        (post) =>
-          (lang === undefined || post.lang === lang) &&
-          (includeHidden || !post.hidden)
-      );
+  posts.filter(
+    (post) =>
+      (lang === undefined || post.lang === lang) &&
+      (includeHidden || !post.hidden)
+  );
 
 /** 제목·요약·카테고리·키워드를 대소문자 구분 없이 검색. 빈 검색어는 전체 목록. */
 export const searchPosts = (

@@ -8,13 +8,13 @@ import { getSiteBaseUrl } from "@/lib/site-config";
 import type { Post } from "@/types/blog";
 import type { Project } from "@/types/project";
 
-export interface AiDiscoveryData {
+interface AiDiscoveryData {
   readonly baseUrl: string;
   readonly posts: readonly Post[];
   readonly projects: readonly Project[];
 }
 
-export interface AiDiscoveryDocuments {
+interface AiDiscoveryDocuments {
   readonly summary: string;
   readonly full: string;
 }

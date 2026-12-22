@@ -31,6 +31,12 @@ const main = async (): Promise<void> => {
       throw new Error("Filtered search must not be cached as a static indexable archive.");
     }
   }
+  for (const lang of ["ko", "en"]) {
+    const home = await readFile(path.join(process.cwd(), `.next/server/app/${lang}.html`), "utf8");
+    if (!home.includes(`<html lang="${lang}"`)) {
+      throw new Error(`/${lang} must declare its own document language.`);
+    }
+  }
   const appPaths = JSON.parse(await readFile(path.join(process.cwd(), ".next/server/app-paths-manifest.json"), "utf8"));
   if (!appPaths["/[lang]/blog/search/page"]) throw new Error("Server-rendered search route must exist.");
   console.log("Verified static prerendering for /ko and /en home routes.");

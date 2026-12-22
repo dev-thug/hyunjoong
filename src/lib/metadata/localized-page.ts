@@ -24,7 +24,6 @@ interface BuildLocalizedPageMetadataOptions {
    */
   noIndex?: boolean;
   keywords?: readonly string[];
-  absoluteTitle?: boolean;
   availableLocales?: LocaleAvailability;
   /** Advertise the locale's blog RSS feed (blog listing pages). */
   blogFeed?: boolean;
@@ -38,7 +37,6 @@ export const buildLocalizedPageMetadata = ({
   openGraphType = "website",
   noIndex = false,
   keywords,
-  absoluteTitle = false,
   availableLocales,
   blogFeed = false,
 }: BuildLocalizedPageMetadataOptions): Metadata => {
@@ -47,7 +45,8 @@ export const buildLocalizedPageMetadata = ({
   const canonical = `${baseUrl}/${lang}${normalizedPath}`;
 
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    // These titles already name the site, so the layout template must not.
+    title: { absolute: title },
     description,
     ...(keywords?.length ? { keywords: [...keywords] } : {}),
     robots: noIndex ? ({ index: false, follow: true } as const) : getIndexableRobots(),

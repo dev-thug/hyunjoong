@@ -49,7 +49,6 @@ test("forwards page-specific keywords without changing visible content", () => {
     description: "개발 경력과 기술 스택",
     path: "/profile",
     keywords,
-    absoluteTitle: true,
   });
 
   assert.deepEqual(metadata.keywords, keywords);
@@ -66,7 +65,7 @@ test("builds the complete indexable metadata for a localized page", () => {
   });
 
   assert.deepEqual(metadata, {
-    title: "Profile",
+    title: { absolute: "Profile" },
     description: "Profile page",
     robots: {
       index: true,

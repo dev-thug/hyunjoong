@@ -46,7 +46,6 @@ export async function generateMetadata({
     title: searchMetadata.title,
     description: searchMetadata.description,
     keywords: searchMetadata.keywords,
-    absoluteTitle: true,
     openGraphType: "profile",
   });
 }
