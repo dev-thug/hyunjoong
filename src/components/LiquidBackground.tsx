@@ -23,6 +23,7 @@ const LiquidBackground = () => {
     if (!gl) return;
 
     let animationFrameId = 0;
+    let resizeFrameId = 0;
     let lastFrameTimestamp: number | null = null;
     let contextLost = false;
 
@@ -174,15 +175,18 @@ const LiquidBackground = () => {
     const resolutionLocation = gl.getUniformLocation(program, "u_resolution");
     const mouseLocation = gl.getUniformLocation(program, "u_mouse");
 
-    const handleResize = () => {
+    const resizeCanvas = () => {
       if (contextLost || document.hidden) return;
 
       const { width, height } = getLiquidBackgroundCanvasSize(
         window.innerWidth,
         window.innerHeight
       );
-      canvas.width = width;
-      canvas.height = height;
+      // Assigning either dimension reallocates and clears the drawing buffer.
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
       gl.viewport(0, 0, width, height);
       gl.uniform2f(resolutionLocation, width, height);
       lastFrameTimestamp = null;
@@ -194,6 +198,21 @@ const LiquidBackground = () => {
         )
       ) {
         renderStaticFrame();
+      }
+    };
+
+    const handleResize = () => {
+      if (resizeFrameId || contextLost || document.hidden) return;
+
+      resizeFrameId = requestAnimationFrame(() => {
+        resizeFrameId = 0;
+        resizeCanvas();
+      });
+      // Requeue the running loop behind the resize so the cleared buffer is
+      // redrawn within the same frame instead of flashing the fallback.
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = requestAnimationFrame(render);
       }
     };
 
@@ -261,7 +280,7 @@ const LiquidBackground = () => {
       if (document.hidden) {
         stopAnimation();
       } else {
-        handleResize();
+        resizeCanvas();
         if (!mediaQuery.matches) {
           startAnimation();
         }
@@ -284,7 +303,7 @@ const LiquidBackground = () => {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     canvas.addEventListener("webglcontextlost", handleContextLost);
     canvas.addEventListener("webglcontextrestored", handleContextRestored);
-    handleResize();
+    resizeCanvas();
 
     if (!mediaQuery.matches) {
       startAnimation();
@@ -298,10 +317,16 @@ const LiquidBackground = () => {
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       canvas.removeEventListener("webglcontextrestored", handleContextRestored);
       cancelAnimationFrame(animationFrameId);
+      cancelAnimationFrame(resizeFrameId);
       gl.deleteShader(vertexShader);
       gl.deleteShader(fragmentShader);
       gl.deleteProgram(program);
       gl.deleteBuffer(buffer);
+      // This effect re-runs on the same canvas after a context restore (and in
+      // Strict Mode), so release the context only once the canvas has unmounted.
+      if (!canvas.isConnected) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     };
   }, [contextVersion]);
 

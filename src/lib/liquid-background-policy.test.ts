@@ -102,6 +102,30 @@ test("scales the WebGL drawing buffer down while preserving nonzero dimensions",
   });
 });
 
+test("caps the WebGL drawing buffer near one megapixel without distorting large viewports", () => {
+  assert.deepEqual(getLiquidBackgroundCanvasSize(3840, 2160), {
+    width: 1333,
+    height: 750,
+  });
+
+  for (const [viewportWidth, viewportHeight] of [
+    [2560, 1440],
+    [5120, 1440],
+    [2160, 3840],
+  ]) {
+    const { width, height } = getLiquidBackgroundCanvasSize(
+      viewportWidth,
+      viewportHeight
+    );
+
+    assert.ok(width * height <= 1_002_000, `${width}x${height} exceeds the pixel budget`);
+    assert.ok(
+      Math.abs(width / height - viewportWidth / viewportHeight) < 0.005,
+      `${width}x${height} distorts ${viewportWidth}x${viewportHeight}`
+    );
+  }
+});
+
 test("redraws a static frame only for visible reduced-motion rendering", () => {
   assert.equal(shouldRenderStaticLiquidBackgroundFrame(true, true), true);
   assert.equal(shouldRenderStaticLiquidBackgroundFrame(true, false), false);

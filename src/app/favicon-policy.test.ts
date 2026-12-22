@@ -16,3 +16,12 @@ test("keeps the legacy SVG favicon URL lightweight without using it as initial m
     /\/images\/favicon\.svg/
   );
 });
+
+test("serves the .ico favicon only through the app file convention", () => {
+  assert.equal(existsSync(path.join(root, "src/app/favicon.ico")), true);
+  assert.equal(existsSync(path.join(root, "public/images/favicon.ico")), false);
+  assert.doesNotMatch(
+    readFileSync(localeLayoutPath, "utf8"),
+    /\/images\/favicon\.ico/
+  );
+});

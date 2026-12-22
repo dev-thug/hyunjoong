@@ -1,35 +1,14 @@
+import { inter, montserrat, notoSansKr } from "@/app/fonts";
 import GlobalNavigationWrapper from "@/components/layout/GlobalNavigationWrapper";
 import { getPublicProfile } from "@/data/public-profile";
 import { i18n, isSupportedLocale } from "@/i18n-config";
 import { getDictionary } from "@/get-dictionary";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat, Noto_Sans_KR } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { SpeedInsights } from "@vercel/speed-insights/next";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: "variable",
-});
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  display: "optional",
-  subsets: ["latin"],
-  weight: "variable",
-});
-
-const notoSansKr = Noto_Sans_KR({
-  variable: "--font-noto-sans-kr",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
-});
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }));
@@ -71,7 +50,6 @@ export async function generateMetadata({
     icons: {
       icon: [
         { url: "/images/favicon-96x96.png", type: "image/png", sizes: "96x96" },
-        { url: "/images/favicon.ico", type: "image/x-icon", sizes: "any" },
       ],
       apple: [
         {

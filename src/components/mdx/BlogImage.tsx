@@ -109,6 +109,7 @@ const BlogImage = ({
   const wrappedImage = (
     <Link
       href={href ?? src}
+      prefetch={false}
       className={`group block overflow-hidden rounded-xl focus-visible:ring-2 focus-visible:ring-blue-400/50 focus-visible:outline-none ${href ? "" : "cursor-zoom-in"}`}
       target={!href || href.startsWith("http") ? "_blank" : undefined}
       rel={!href || href.startsWith("http") ? "noopener noreferrer" : undefined}

@@ -12,10 +12,9 @@ interface BlogTocLabels {
 
 interface BlogTocProps {
   items: TocItem[];
-  activeId?: string;
   labels: BlogTocLabels;
-  mode?: "mobile" | "desktop" | "both";
-  observeOn?: "mobile" | "desktop" | "always";
+  mode: "mobile" | "desktop" | "both";
+  observeOn: "mobile" | "desktop" | "always";
 }
 
 const getItemClassName = (item: TocItem, isActive: boolean): string => {
@@ -30,10 +29,9 @@ const getItemClassName = (item: TocItem, isActive: boolean): string => {
 
 export default function BlogToc({
   items,
-  activeId,
   labels,
-  mode = "both",
-  observeOn = "always",
+  mode,
+  observeOn,
 }: BlogTocProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState<string | undefined>();
@@ -85,9 +83,8 @@ export default function BlogToc({
   }, [items, observeOn]);
 
   const tocList = useMemo(() => {
-    const resolvedActiveId = activeId ?? activeHeadingId;
     return items.map((item) => {
-      const isActive = item.id === resolvedActiveId;
+      const isActive = item.id === activeHeadingId;
       return (
         <li key={item.id}>
           <Link
@@ -103,7 +100,7 @@ export default function BlogToc({
         </li>
       );
     });
-  }, [items, activeHeadingId, activeId]);
+  }, [items, activeHeadingId]);
 
   if (items.length === 0) {
     return null;
@@ -133,7 +130,7 @@ export default function BlogToc({
         <nav
           id={panelId}
           aria-label={labels.tocTitle}
-          className="glass-panel mt-2 rounded-lg border border-white/10 p-2.5"
+          className="glass-panel mt-2 rounded-lg p-2.5"
           style={mobilePanelStyle}
         >
           <ul className="space-y-1">{tocList}</ul>
