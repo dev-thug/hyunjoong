@@ -72,14 +72,14 @@ export default function BlogListing({
               type="search"
               defaultValue={query}
               placeholder={blog.search_placeholder}
-              className="w-full rounded-lg border border-gray-700/80 bg-black/20 px-3 py-2.5 text-sm text-gray-100 placeholder:text-gray-400 outline-none transition-colors focus-visible:border-white/30 focus-visible:ring-2 focus-visible:ring-white/20"
+              className="w-full rounded-lg border border-gray-700/80 bg-black/20 px-3 py-2.5 text-sm text-gray-100 placeholder:text-gray-400 transition-colors"
             />
 
             {query ? (
               <Link
                 href={blogRootPath}
                 aria-label={blog.clear_search}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-700/90 px-4 text-xs font-mono uppercase tracking-wider text-gray-300 transition-colors hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 md:flex-shrink-0"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-700/90 px-4 text-xs font-mono uppercase tracking-wider text-gray-300 transition-colors hover:border-white/30 hover:text-white md:flex-shrink-0"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 {blog.clear_search}

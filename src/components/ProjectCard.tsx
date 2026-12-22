@@ -22,7 +22,7 @@ const ProjectCard = ({
   return (
     <Link
       href={`/${lang}/projects/${project.slug}`}
-      className="group relative w-full border-t border-white/10 pt-6 md:pt-12 pb-12 md:pb-24 transition-all duration-700 hover:border-white/40 focus-visible:ring-2 focus-visible:ring-white/20 outline-none block cursor-pointer"
+      className="group relative w-full border-t border-white/10 pt-6 md:pt-12 pb-12 md:pb-24 transition-all duration-700 hover:border-white/40 block cursor-pointer"
     >
       <div className="flex flex-col lg:flex-row gap-6 md:gap-10 lg:gap-16">
         {/* 콘텐츠 영역 */}

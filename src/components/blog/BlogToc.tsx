@@ -19,7 +19,7 @@ interface BlogTocProps {
 
 const getItemClassName = (item: TocItem, isActive: boolean): string => {
   const base =
-    "block rounded-md px-2.5 py-1.5 text-sm leading-6 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20";
+    "block rounded-md px-2.5 py-1.5 text-sm leading-6 transition-colors";
   const depthClass = item.level === 3 ? "ml-3 text-slate-400" : "font-medium text-slate-300";
   const activeClass = isActive
     ? "bg-white/6 text-zinc-100"

@@ -15,7 +15,7 @@ const ELLIPSIS = "ellipsis";
 const MAX_VISIBLE_PAGES_WITHOUT_ELLIPSIS = 7;
 
 const BUTTON_CLASS =
-  "inline-flex min-w-9 h-9 items-center justify-center rounded-md border text-sm transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/20";
+  "inline-flex min-w-9 h-9 items-center justify-center rounded-md border text-sm transition-colors duration-200";
 const LINK_CLASS = "border-gray-800 text-gray-400 hover:text-white hover:border-gray-700";
 const CURRENT_CLASS = "bg-white/10 border-white/30 text-white";
 const DISABLED_CLASS = "border-gray-800 text-gray-600 cursor-not-allowed pointer-events-none";

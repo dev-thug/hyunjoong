@@ -63,7 +63,7 @@ export default async function ProjectsPage({
           <Link
             key={project.id}
             href={`/${lang}/projects/${project.slug}`}
-            className="group block p-4 sm:p-8 rounded-xl border border-transparent hover:border-white/10 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white/20 outline-none transition-all duration-300"
+            className="group block p-4 sm:p-8 rounded-xl border border-transparent hover:border-white/10 hover:bg-white/5 transition-all duration-300"
           >
             <div className="flex flex-col md:flex-row gap-8">
               {/* 이미지 */}
