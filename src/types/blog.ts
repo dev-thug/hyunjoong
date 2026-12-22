@@ -21,6 +21,3 @@ export interface Post {
   readonly keywords?: string[];
   readonly hidden?: boolean;
 }
-
-/** @deprecated Renamed to `Post` — this alias preserves backward compatibility. */
-export type PostMetadata = Post;

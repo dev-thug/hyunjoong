@@ -178,16 +178,6 @@ export const getPostsPage = async (
   };
 };
 
-/**
- * generateStaticParams용 슬러그 파라미터 목록.
- *
- * `hidden: true`로 표시된 포스트는 정적 경로에서 제외하여
- * 검색 엔진/사이트맵 노출과 일관성을 유지한다.
- */
-export const generatePostParams = async (): Promise<
-  { slug: string; lang: string }[]
-> => (await getAllPosts()).map(({ slug, lang }) => ({ slug, lang }));
-
 /** Hidden means unlisted/noindex; it must not be advertised as an indexable alternate. */
 export const getIndexablePostLocales = (posts: readonly ({ lang: string; hidden?: boolean } | null)[]): string[] =>
   [...new Set(posts.filter((post): post is { lang: string; hidden?: boolean } => post !== null && !post.hidden && isSupportedLocale(post.lang)).map(post => post.lang))];

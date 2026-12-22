@@ -13,8 +13,8 @@ interface BlogTocLabels {
 interface BlogTocProps {
   items: TocItem[];
   labels: BlogTocLabels;
-  mode: "mobile" | "desktop" | "both";
-  observeOn: "mobile" | "desktop" | "always";
+  /** Which layout to render. Headings are tracked only while that layout is the visible one. */
+  mode: "mobile" | "desktop";
 }
 
 const getItemClassName = (item: TocItem, isActive: boolean): string => {
@@ -31,27 +31,17 @@ export default function BlogToc({
   items,
   labels,
   mode,
-  observeOn,
 }: BlogTocProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState<string | undefined>();
-
-  const shouldEnableByViewport = (target: "mobile" | "desktop" | "always") => {
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-    return (
-      target === "always" ||
-      (target === "mobile" && !isDesktop) ||
-      (target === "desktop" && isDesktop)
-    );
-  };
 
   useEffect(() => {
     if (items.length === 0) {
       return;
     }
 
-    const isObserverEnabled = shouldEnableByViewport(observeOn);
-    if (!isObserverEnabled) {
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    if ((mode === "desktop") !== isDesktop) {
       return;
     }
 
@@ -80,7 +70,7 @@ export default function BlogToc({
 
     headings.forEach((heading) => observer.observe(heading));
     return () => observer.disconnect();
-  }, [items, observeOn]);
+  }, [items, mode]);
 
   const tocList = useMemo(() => {
     return items.map((item) => {
@@ -111,12 +101,7 @@ export default function BlogToc({
     display: isExpanded ? "block" : "none",
   };
 
-  const showMobile = mode === "both" || mode === "mobile";
-  const showDesktop = mode === "both" || mode === "desktop";
-
-  return (
-    <>
-      {showMobile ? (
+  return mode === "mobile" ? (
       <div className="mb-6 lg:hidden">
         <button
           type="button"
@@ -136,9 +121,7 @@ export default function BlogToc({
           <ul className="space-y-1">{tocList}</ul>
         </nav>
       </div>
-      ) : null}
-
-      {showDesktop ? (
+  ) : (
       <aside className="hidden lg:block lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto">
         <nav
           aria-label={labels.tocTitle}
@@ -150,7 +133,5 @@ export default function BlogToc({
           <ul className="space-y-1">{tocList}</ul>
         </nav>
       </aside>
-      ) : null}
-    </>
   );
 }

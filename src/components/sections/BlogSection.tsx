@@ -1,11 +1,12 @@
 import BlogList from '@/components/BlogList';
+import type { Locale } from '@/i18n-config';
 import { getAllPosts } from '@/lib/posts';
 
 /**
  * 블로그 섹션 컴포넌트
  * 메인 페이지에서 최신 블로그 포스트 표시
  */
-const BlogSection = async ({ lang }: { lang: string }) => {
+const BlogSection = async ({ lang }: { lang: Locale }) => {
   const posts = await getAllPosts(lang);
   const latestPosts = posts.slice(0, 3);
 
