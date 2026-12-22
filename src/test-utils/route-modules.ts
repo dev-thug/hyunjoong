@@ -13,6 +13,10 @@ const url = pathToFileURL(
   path.join(process.cwd(), "src/test-utils/empty-module.ts")
 ).href;
 
+// Vercel runs the suite with NODE_ENV=production, where content is read once
+// per process. These tests swap files between calls, so keep it re-readable.
+Object.assign(process.env, { NODE_ENV: "test" });
+
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
     specifier === "server-only" || specifier.endsWith(".mdx")
