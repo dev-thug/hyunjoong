@@ -1,7 +1,7 @@
 import { parseContentDate } from "@/lib/content-date";
 import { promises as fs } from "fs";
 import path from "path";
-import { isSupportedLocale } from "@/i18n-config";
+import { isSupportedLocale, type Locale } from "@/i18n-config";
 import type { Project, ProjectMetric } from "@/types";
 import {
   createContentLoader,
@@ -143,7 +143,7 @@ export const getAllProjects = async (lang?: string): Promise<Project[]> => {
 
 export const getAvailableProjectLocales = async (
   slug: string
-): Promise<string[]> =>
+): Promise<Locale[]> =>
   (await loadProjects())
     .filter((project) => project.slug === slug)
     .map((project) => project.lang);

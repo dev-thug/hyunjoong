@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Locale } from "@/i18n-config";
 import { CONTACT_FIELD_LIMITS } from "@/lib/contact/field-limits";
 import type {
   ContactFieldErrors,
@@ -37,7 +38,7 @@ interface ContactDictionary {
 
 interface ContactFormProps {
   readonly dict: ContactDictionary;
-  readonly lang: string;
+  readonly lang: Locale;
 }
 
 interface ContactApiResponse {

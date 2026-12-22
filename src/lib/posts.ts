@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { isSupportedLocale } from "@/i18n-config";
+import { isSupportedLocale, type Locale } from "@/i18n-config";
 import { parseContentDate } from "@/lib/content-date";
 import { resolvePostImage } from "@/lib/post-discovery";
 import type { Post, PostCategory } from "@/types/blog";
@@ -179,12 +179,12 @@ export const getPostsPage = async (
 };
 
 /** Hidden means unlisted/noindex; it must not be advertised as an indexable alternate. */
-export const getIndexablePostLocales = (posts: readonly ({ lang: string; hidden?: boolean } | null)[]): string[] =>
-  [...new Set(posts.filter((post): post is { lang: string; hidden?: boolean } => post !== null && !post.hidden && isSupportedLocale(post.lang)).map(post => post.lang))];
+export const getIndexablePostLocales = (posts: readonly ({ lang: string; hidden?: boolean } | null)[]): Locale[] =>
+  [...new Set(posts.filter((post): post is { lang: Locale; hidden?: boolean } => post !== null && !post.hidden && isSupportedLocale(post.lang)).map(post => post.lang))];
 
 export const getAvailablePostLocales = async (
   slug: string
-): Promise<string[]> =>
+): Promise<Locale[]> =>
   getIndexablePostLocales(
     (await loadPosts()).filter((post) => post.slug === slug)
   );

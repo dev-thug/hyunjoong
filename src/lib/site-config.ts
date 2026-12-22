@@ -25,8 +25,3 @@ if (
 }
 
 export const getSiteBaseUrl = (): string => RESOLVED_BASE_URL;
-
-export const toAbsoluteSiteUrl = (path: string): string => {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${RESOLVED_BASE_URL}${normalizedPath}`;
-};

@@ -2,7 +2,7 @@ import type { ContactFieldErrors } from "@/lib/contact/validation";
 
 export type ContactFormField = keyof ContactFieldErrors;
 
-export type ContactFormStatus = "idle" | "submitting" | "success" | "error";
+type ContactFormStatus = "idle" | "submitting" | "success" | "error";
 
 export interface ContactFormState {
   readonly status: ContactFormStatus;
