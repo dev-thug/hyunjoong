@@ -2,7 +2,6 @@ import { SOCIAL_LINK_MAP } from "@/constants";
 import { PUBLIC_PROFILE, getPublicProfile } from "@/data/public-profile";
 import type { Locale } from "@/i18n-config";
 import { shouldNoIndexDeployment } from "@/lib/indexing-policy";
-import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import { getAllPosts } from "@/lib/posts";
 import { getAllProjects } from "@/lib/projects";
 import { getSiteBaseUrl } from "@/lib/site-config";
@@ -77,6 +76,18 @@ const buildProfileLinks = (baseUrl: string): string[] => [
   makeLink("English profile", profileUrl(baseUrl, "en"), getPublicProfile("en").description),
 ];
 
+// llms.txt owns its summary: it is written for answer engines, so it must not
+// change whenever a page's search snippet is retuned.
+const SUMMARY_DESCRIPTION =
+  "The Korean-English engineering website of Hyunjoong Kim, a software engineer and founder of Specify. He independently operates Specify, Mamma, and Petty, connecting product planning, design, development, marketing, and sales. Project stories and articles document his first-hand engineering work.";
+
+// Brand spellings, not the UI labels in SOCIAL_LINK_MAP.
+const OFFICIAL_PROFILES = [
+  ["GitHub", "github"],
+  ["LinkedIn", "linkedin"],
+  ["X", "x"],
+] as const;
+
 const buildSummary = (data: AiDiscoveryData): string => {
   const { baseUrl } = data;
   const topics = PUBLIC_PROFILE.knowsAbout.map(normalizeInlineText).join(", ");
@@ -89,20 +100,20 @@ const buildSummary = (data: AiDiscoveryData): string => {
       .map((project) => formatProject(baseUrl, project))
   );
 
-  const sameAs = Object.values(SOCIAL_LINK_MAP)
-    .map((link) => `[${link.label}](${link.href})`)
-    .join(", ");
+  const officialProfiles = OFFICIAL_PROFILES.map(
+    ([label, key]) => `[${label}](${SOCIAL_LINK_MAP[key].href})`
+  ).join(", ");
 
   return [
     "# Hyunjoong Kim (김현중)",
     "",
-    `> ${getDeveloperSearchMetadata("en", "home").description}`,
+    `> ${SUMMARY_DESCRIPTION}`,
     "",
     `This is an optional discovery index. Crawler access is governed separately by [robots.txt](${baseUrl}/robots.txt). Publishing this file does not guarantee that a crawler will index or cite a page.`,
     "",
     `Topics: ${topics}.`,
     "",
-    `Official profiles: ${sameAs}.`,
+    `Official profiles: ${officialProfiles}.`,
     "",
     "## Start here",
     ...buildProfileLinks(baseUrl),

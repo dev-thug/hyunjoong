@@ -3,7 +3,6 @@ import test from "node:test";
 import { getAllPosts } from "@/lib/posts";
 import { getAllProjects } from "@/lib/projects";
 import { getSiteBaseUrl } from "@/lib/site-config";
-import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import {
   buildAiDiscoveryDocuments,
   createAiDiscoveryHandler,
@@ -118,11 +117,11 @@ test("identifies the person in both scripts and links the same-person profiles",
   assert.deepEqual(summary.split("\n").slice(0, 3), [
     "# Hyunjoong Kim (김현중)",
     "",
-    `> ${getDeveloperSearchMetadata("en", "home").description}`,
+    "> The Korean-English engineering website of Hyunjoong Kim, a software engineer and founder of Specify. He independently operates Specify, Mamma, and Petty, connecting product planning, design, development, marketing, and sales. Project stories and articles document his first-hand engineering work.",
   ]);
   assert.ok(
     summary.includes(
-      "\nOfficial profiles: [Github](https://github.com/dev-thug), [LinkedIn](https://www.linkedin.com/in/dev-thug/), [X](https://x.com/de0978).\n"
+      "\nOfficial profiles: [GitHub](https://github.com/dev-thug), [LinkedIn](https://www.linkedin.com/in/dev-thug/), [X](https://x.com/de0978).\n"
     )
   );
   assert.deepEqual(full.split("\n").slice(0, 3), [

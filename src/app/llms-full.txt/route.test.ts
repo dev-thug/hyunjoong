@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { withVercelEnv } from "@/test-utils/with-vercel-env";
-import { GET } from "./route";
+import { GET, dynamic } from "./route";
 
 test("serves the complete public-page index as UTF-8 plain text", async () => {
   await withVercelEnv("production", async () => {
@@ -20,4 +20,8 @@ test("keeps preview discovery content empty", async () => {
     const response = await GET();
     assert.equal(await response.text(), "");
   });
+});
+
+test("is prerendered once at build time instead of revalidating", () => {
+  assert.equal(dynamic, "force-static");
 });

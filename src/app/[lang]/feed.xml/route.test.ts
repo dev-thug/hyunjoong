@@ -3,7 +3,7 @@ import test from "node:test";
 import { getAllPosts } from "@/lib/posts";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { withVercelEnv } from "@/test-utils/with-vercel-env";
-import { GET, dynamic, generateStaticParams } from "./route";
+import { GET, dynamic, dynamicParams, generateStaticParams } from "./route";
 
 const baseUrl = getSiteBaseUrl();
 
@@ -19,6 +19,7 @@ const itemLinks = (body: string): string[] =>
 
 test("prerenders one static feed per supported locale", () => {
   assert.equal(dynamic, "force-static");
+  assert.equal(dynamicParams, false);
   assert.deepEqual(generateStaticParams(), [{ lang: "ko" }, { lang: "en" }]);
 });
 
