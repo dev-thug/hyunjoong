@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getProjectSourceBySlug } from "./projects";
+import { getProjectSourceBySlug, parseProject, parseProjectMetrics } from "./projects";
 import { extractTocItems } from "./toc";
 
 test("project reading navigation uses the document's actual section headings", async () => {
@@ -24,4 +24,56 @@ test("published project metadata exposes its explicitly reviewed update date", a
     assert.ok(projects.length > 0);
     for (const project of projects) assert.equal(project.updatedAt, "2026-10-09");
   }
+});
+
+const projectSource = (overrides: Record<string, string> = {}): string => {
+  const fields: Record<string, string> = {
+    id: '"p7"',
+    title: '"Example"',
+    adCopy: '"Ad copy"',
+    description: '"Description"',
+    highlight: '"Highlight"',
+    image: '"/images/projects/example.webp"',
+    lang: '"ko"',
+    tags: '["Next.js", " AI "]',
+    metrics: '[{ label: "Users", value: "1k" }, { label: "Latency", value: "50ms" }]',
+    ...overrides,
+  };
+  const lines = Object.entries(fields).map(([key, value]) => `  ${key}: ${value},`);
+  return `export const metadata = {\n${lines.join("\n")}\n};\n`;
+};
+
+test("parses project metadata and defaults optional collections", () => {
+  assert.deepEqual(
+    parseProject(projectSource({ serviceUrl: '"https://example.com"', updatedAt: '"2026-10-09"' }), { slug: "example", lang: "ko" }),
+    {
+      id: "p7",
+      title: "Example",
+      adCopy: "Ad copy",
+      description: "Description",
+      highlight: "Highlight",
+      serviceUrl: "https://example.com",
+      image: "/images/projects/example.webp",
+      updatedAt: "2026-10-09",
+      lang: "ko",
+      tags: ["Next.js", "AI"],
+      metrics: [{ label: "Users", value: "1k" }, { label: "Latency", value: "50ms" }],
+      slug: "example",
+    }
+  );
+
+  const minimal = parseProject(projectSource({ tags: "undefined", metrics: "undefined", updatedAt: '"2026-02-30"' }), { slug: "example", lang: "ko" });
+  assert.ok(minimal);
+  assert.deepEqual([minimal.tags, minimal.metrics, minimal.serviceUrl, minimal.updatedAt], [[], [], undefined, undefined]);
+});
+
+test("rejects projects with missing fields or a locale that contradicts the file name", () => {
+  for (const candidate of ["no metadata", projectSource({ highlight: '""' }), projectSource({ lang: '"en"' })]) {
+    assert.equal(parseProject(candidate, { slug: "example", lang: "ko" }), null);
+  }
+});
+
+test("distinguishes a missing metrics array from one without parseable entries", () => {
+  assert.equal(parseProjectMetrics('title: "No metrics",'), undefined);
+  assert.deepEqual(parseProjectMetrics('metrics: [{ label: "Users" }],'), []);
 });

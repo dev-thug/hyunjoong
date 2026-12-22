@@ -1,4 +1,5 @@
 import path from "node:path";
+import { i18n, type Locale } from "../src/i18n-config";
 import {
   extractMetadataBlock,
   parseBoolean,
@@ -21,20 +22,19 @@ const LEGACY_UNPAIRED_BLOG_SLUGS = new Set([
   "serverless-pricing",
 ]);
 
-type BlogLocale = "ko" | "en";
 type KeywordsFormat = "array" | "invalid-array" | "string" | "missing";
 
 export interface BlogAutomationRecord {
   readonly filePath: string;
   readonly slug: string;
-  readonly lang: BlogLocale;
+  readonly lang: Locale;
   readonly date: string;
   readonly category: string;
   readonly hidden: boolean;
   readonly keywordsFormat: KeywordsFormat;
 }
 
-export type BlogAutomationIssueCode =
+type BlogAutomationIssueCode =
   | "MISSING_TRANSLATION"
   | "DUPLICATE_LOCALE"
   | "PAIR_DATE_MISMATCH"
@@ -48,8 +48,6 @@ export interface BlogAutomationIssue {
   readonly filePath: string;
   readonly message: string;
 }
-
-const locales: readonly BlogLocale[] = ["ko", "en"];
 
 export function parseBlogAutomationRecord(
   filePath: string,
@@ -121,7 +119,7 @@ export function validateBlogAutomationPolicy(
       continue;
     }
 
-    const byLocale = new Map<BlogLocale, BlogAutomationRecord>();
+    const byLocale = new Map<Locale, BlogAutomationRecord>();
     for (const item of group) {
       if (byLocale.has(item.lang)) {
         issues.push({
@@ -144,7 +142,7 @@ export function validateBlogAutomationPolicy(
       }
     }
 
-    for (const locale of locales) {
+    for (const locale of i18n.locales) {
       if (!byLocale.has(locale)) {
         const existing = group[0];
         issues.push({

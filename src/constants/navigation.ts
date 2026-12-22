@@ -47,8 +47,6 @@ export const SOCIAL_LINK_MAP = {
   { href: string; label: string; handle?: string; ariaLabel: string }
 >;
 
-export type SocialLinkKey = keyof typeof SOCIAL_LINK_MAP;
-
 /**
  * 소셜 미디어 링크 (legacy array — derived from SOCIAL_LINK_MAP)
  */

@@ -18,7 +18,6 @@ export interface Post {
   readonly updatedAt?: string;
   readonly image?: string;
   readonly readTime: string;
-  // keywords is normalized from a comma-separated string in MDX metadata
   readonly keywords?: string[];
   readonly hidden?: boolean;
 }

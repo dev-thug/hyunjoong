@@ -1,5 +1,3 @@
-import { cache } from "react";
-
 export type TocItem = {
   id: string;
   text: string;
@@ -29,7 +27,7 @@ const stripMarkdownFromHeadingText = (value: string): string => {
   return withoutEscapes.trim().replace(/\s+/g, " ");
 };
 
-export const toHeadingId = (value: string): string => {
+const toHeadingId = (value: string): string => {
   const normalized = value
     .normalize("NFKD")
     .toLowerCase()
@@ -53,7 +51,7 @@ export const createHeadingIdGenerator = () => {
   };
 };
 
-export const extractTocItems = cache((source: string): TocItem[] => {
+export const extractTocItems = (source: string): TocItem[] => {
   const lines = source.split(/\r?\n/);
   const tocItems: TocItem[] = [];
   const getHeadingId = createHeadingIdGenerator();
@@ -103,4 +101,4 @@ export const extractTocItems = cache((source: string): TocItem[] => {
   }
 
   return tocItems;
-});
+};
