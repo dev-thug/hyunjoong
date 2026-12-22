@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { SOCIAL_LINK_MAP } from "@/constants";
 import type { Locale } from "@/i18n-config";
+import { getSiteBaseUrl } from "@/lib/site-config";
 import {
-  DEFAULT_OG_IMAGE,
-  SITE_NAME,
-  getSiteBaseUrl,
-  toAbsoluteSiteUrl,
-} from "@/lib/site-config";
+  getIndexableRobots,
+  buildBlogFeedTypes,
+  buildHreflangLanguages,
+  buildSocialMetadata,
+  type LocaleAvailability,
+} from "./shared";
 
 type OpenGraphType = "website" | "profile" | "article";
 
@@ -14,20 +15,18 @@ interface BuildLocalizedPageMetadataOptions {
   lang: Locale;
   title: string;
   description: string;
-  /**
-   * Path under the locale segment (e.g. `/blog`, `/projects`).
-   * Either `path` or `canonicalPath` must be provided; `canonicalPath`
-   * is kept as an alias for backward compatibility with the
-   * deprecated `buildBlogListingMetadata` helper.
-   */
-  path?: string;
-  /** @deprecated Use `path`. Retained for backward compatibility. */
-  canonicalPath?: string;
+  /** Path under the locale segment (e.g. `/blog`, `/projects`). */
+  path: string;
   openGraphType?: OpenGraphType;
+  /**
+   * `noindex, follow` without a canonical or hreflang, so a filtered view is
+   * never declared an alternate of the indexable page it derives from.
+   */
   noIndex?: boolean;
   keywords?: readonly string[];
-  absoluteTitle?: boolean;
-  availableLocales?: Partial<Record<Locale, boolean>>;
+  availableLocales?: LocaleAvailability;
+  /** Advertise the locale's blog RSS feed (blog listing pages). */
+  blogFeed?: boolean;
 }
 
 export const buildLocalizedPageMetadata = ({
@@ -35,65 +34,35 @@ export const buildLocalizedPageMetadata = ({
   title,
   description,
   path,
-  canonicalPath,
   openGraphType = "website",
   noIndex = false,
   keywords,
-  absoluteTitle = false,
-  availableLocales = { ko: true, en: true },
+  availableLocales,
+  blogFeed = false,
 }: BuildLocalizedPageMetadataOptions): Metadata => {
   const baseUrl = getSiteBaseUrl();
-  const rawPath = path ?? canonicalPath ?? "/blog";
-  const normalizedPath = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const canonical = `${baseUrl}/${lang}${normalizedPath}`;
-  const koUrl = `${baseUrl}/ko${normalizedPath}`;
-  const enUrl = `${baseUrl}/en${normalizedPath}`;
-  const locale = lang === "ko" ? "ko_KR" : "en_US";
-  const languages: Record<string, string> = {};
-  if (availableLocales.ko) {
-    languages.ko = koUrl;
-  }
-  if (availableLocales.en) {
-    languages.en = enUrl;
-  }
-  if (availableLocales.ko) {
-    languages["x-default"] = koUrl;
-  } else if (availableLocales.en) {
-    languages["x-default"] = enUrl;
-  }
 
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    // These titles already name the site, so the layout template must not.
+    title: { absolute: title },
     description,
     ...(keywords?.length ? { keywords: [...keywords] } : {}),
-    ...(noIndex ? { robots: { index: false, follow: true } as const } : {}),
-    alternates: {
-      canonical,
-      languages,
-    },
-    openGraph: {
+    robots: noIndex ? ({ index: false, follow: true } as const) : getIndexableRobots(),
+    alternates: noIndex
+      ? { canonical: null, languages: {} }
+      : {
+          canonical,
+          languages: buildHreflangLanguages(baseUrl, normalizedPath, availableLocales),
+          ...(blogFeed ? { types: buildBlogFeedTypes(baseUrl, lang) } : {}),
+        },
+    ...buildSocialMetadata({
+      lang,
       title,
       description,
       url: canonical,
-      siteName: SITE_NAME,
       type: openGraphType,
-      locale,
-      images: [
-        {
-          url: DEFAULT_OG_IMAGE,
-          alt: `${title} — ${SITE_NAME}`,
-          width: 1200,
-          height: 630,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      creator: SOCIAL_LINK_MAP.x.handle,
-      title,
-      description,
-      images: [DEFAULT_OG_IMAGE],
-    },
-    metadataBase: new URL(toAbsoluteSiteUrl("/")),
+    }),
   };
 };

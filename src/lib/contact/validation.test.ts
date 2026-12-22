@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getContactApiMessages } from "./api-messages";
 import { CONTACT_FIELD_LIMITS } from "./field-limits";
 import { validateContactPayload } from "./validation";
+
+const messages = getContactApiMessages("ko").validation;
 
 test("accepts valid contact form payloads", () => {
   const result = validateContactPayload({
@@ -9,7 +12,7 @@ test("accepts valid contact form payloads", () => {
     contact: "hello@example.com",
     message: "프로젝트 협업 문의를 드리고 싶습니다.",
     company: "",
-  });
+  }, messages);
 
   assert.equal(result.ok, true);
   if (!result.ok) {
@@ -30,7 +33,7 @@ test("trims input values before returning validated data", () => {
     contact: "  +82 10-0000-0000  ",
     message: "  I would like to discuss a new project opportunity.  ",
     company: "",
-  });
+  }, messages);
 
   assert.equal(result.ok, true);
   if (!result.ok) {
@@ -51,7 +54,7 @@ test("returns field errors for missing and too short values", () => {
     contact: "",
     message: "short",
     company: "",
-  });
+  }, messages);
 
   assert.equal(result.ok, false);
   if (result.ok) {
@@ -71,7 +74,7 @@ test("returns field errors for values over length limits", () => {
     contact: "a".repeat(CONTACT_FIELD_LIMITS.contactMaxLength + 1),
     message: "a".repeat(CONTACT_FIELD_LIMITS.messageMaxLength + 1),
     company: "",
-  });
+  }, messages);
 
   assert.equal(result.ok, false);
   if (result.ok) {
@@ -91,7 +94,7 @@ test("marks honeypot submissions without treating them as valid messages", () =>
     contact: "hello@example.com",
     message: "This message is long enough to pass validation.",
     company: "bot company",
-  });
+  }, messages);
 
   assert.equal(result.ok, true);
   if (!result.ok) {
@@ -102,7 +105,7 @@ test("marks honeypot submissions without treating them as valid messages", () =>
 });
 
 test("rejects non-object payloads", () => {
-  const result = validateContactPayload(null);
+  const result = validateContactPayload(null, messages);
 
   assert.equal(result.ok, false);
   if (result.ok) {
@@ -113,5 +116,23 @@ test("rejects non-object payloads", () => {
     name: "이름을 입력해 주세요.",
     contact: "연락처를 입력해 주세요.",
     message: "문의 내용을 입력해 주세요.",
+  });
+});
+
+test("returns field errors in the provided locale", () => {
+  const result = validateContactPayload(
+    { name: "A", contact: "", message: "a".repeat(2001), company: "" },
+    getContactApiMessages("en").validation
+  );
+
+  assert.equal(result.ok, false);
+  if (result.ok) {
+    return;
+  }
+
+  assert.deepEqual(result.fieldErrors, {
+    name: "Please enter at least 2 characters for your name.",
+    contact: "Please enter your contact details.",
+    message: "Please enter 2000 characters or fewer for your message.",
   });
 });

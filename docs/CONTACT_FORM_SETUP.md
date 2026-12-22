@@ -44,6 +44,20 @@ encoding/runtime errors in serverless environments.
 
 If any required environment variable is missing, the API returns a generic
 failure response to the browser and logs the configuration error on the server.
+When Resend rejects a send, the logged `Failed to send contact email` error
+carries Resend's response as its `cause`.
+
+## Request Limits
+
+- Bodies over 8 KB are rejected with `413`, with or without a `Content-Length`
+  header.
+- Each client (first `X-Forwarded-For` address) may submit 5 valid inquiries
+  per hour; further ones get `429`. Submissions that fail validation are not
+  counted.
+- The counter lives in the memory of a single server instance. On Vercel every
+  instance, cold start, and deployment starts from zero, so it only slows a
+  burst against one warm instance. It is not abuse protection: add a firewall
+  rule or a shared store (for example Upstash Redis) if that is required.
 
 ## Production Safety Checklist
 

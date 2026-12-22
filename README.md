@@ -21,7 +21,7 @@
 - **다국어 지원 (i18n)**: 한국어/영어 자동 감지 및 전환
 - **MDX 블로그**: 코드 하이라이팅, 커스텀 컴포넌트 지원
 - **댓글 시스템**: Giscus 기반 GitHub Discussions 연동
-- **SEO 최적화**: 메타데이터, Open Graph, JSON-LD, sitemap, robots.txt
+- **SEO 최적화**: 메타데이터, Open Graph, JSON-LD, sitemap, robots.txt, 언어별 RSS 피드(`/{lang}/feed.xml`), `llms.txt`
 - **반응형 디자인**: 모바일/태블릿/데스크톱 최적화
 - **다크 테마**: 기본 다크 모드 UI
 
@@ -31,9 +31,11 @@
 src/
 ├── app/                    # Next.js App Router 페이지
 │   └── [lang]/             # 다국어 라우팅
-│       ├── blog/           # 블로그 목록 및 상세
+│       ├── blog/           # 블로그 목록·검색 및 상세
 │       ├── projects/       # 프로젝트 목록 및 상세
-│       └── profile/        # 프로필 페이지
+│       ├── profile/        # 프로필 페이지
+│       ├── contact/        # 문의 폼
+│       └── feed.xml/       # 언어별 RSS 피드
 ├── components/
 │   ├── layout/             # Navigation, Footer 등 레이아웃
 │   ├── sections/           # Hero, About, Blog, Projects 섹션
@@ -149,6 +151,11 @@ NEXT_PUBLIC_BASE_URL=https://hyunjoong.kim
 NEXT_PUBLIC_GISCUS_REPO=your-username/your-repo
 NEXT_PUBLIC_GISCUS_REPO_ID=your-repo-id
 NEXT_PUBLIC_GISCUS_CATEGORY_ID=your-category-id
+
+# 문의 폼 (Resend, 서버 전용 — docs/CONTACT_FORM_SETUP.md 참고)
+RESEND_API_KEY=your-resend-api-key
+CONTACT_TO_EMAIL=you@example.com
+CONTACT_FROM_EMAIL=Portfolio Contact <noreply@your-domain.example>
 ```
 
 ## License

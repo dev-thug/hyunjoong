@@ -1,12 +1,15 @@
 import Link from "@/components/IntentLink";
-import Image from "next/image";
+import ProjectCover, {
+  getProjectCoverAspectRatio,
+} from "@/components/projects/ProjectCover";
+import type { Locale } from "@/i18n-config";
 import type { Project } from "@/types";
 import { ArrowUpRight } from "lucide-react";
 
 interface ProjectCardProps {
   project: Project;
   index: number;
-  lang: string;
+  lang: Locale;
   caseStudyLabel: string;
 }
 
@@ -19,7 +22,7 @@ const ProjectCard = ({
   return (
     <Link
       href={`/${lang}/projects/${project.slug}`}
-      className="group relative w-full border-t border-white/10 pt-6 md:pt-12 pb-12 md:pb-24 transition-all duration-700 hover:border-white/40 focus-visible:ring-2 focus-visible:ring-white/20 outline-none block cursor-pointer"
+      className="group relative w-full border-t border-white/10 pt-6 md:pt-12 pb-12 md:pb-24 transition-all duration-700 hover:border-white/40 block cursor-pointer"
     >
       <div className="flex flex-col lg:flex-row gap-6 md:gap-10 lg:gap-16">
         {/* 콘텐츠 영역 */}
@@ -69,25 +72,19 @@ const ProjectCard = ({
         </div>
 
         {/* 이미지 영역 */}
-        <div className="w-full lg:w-7/12 self-start order-1 lg:order-2 relative  overflow-hidden rounded-lg md:rounded-sm group-hover:rounded-xl md:group-hover:rounded-2xl transition-all duration-700" style={{ aspectRatio: project.slug === "genomic-prediction-app" ? "1440 / 804" : "16 / 10" }}>
+        <div className="w-full lg:w-7/12 self-start order-1 lg:order-2 relative  overflow-hidden rounded-lg md:rounded-sm group-hover:rounded-xl md:group-hover:rounded-2xl transition-all duration-700" style={{ aspectRatio: getProjectCoverAspectRatio(project.slug) }}>
           <div className="absolute inset-0 bg-gray-900">
-            <Image
-              src={project.image}
-              alt={
-                lang === "ko"
-                  ? `${project.title} 프로젝트 대표 이미지`
-                  : `Showcase image for ${project.title}`
-              }
-              fill
+            <ProjectCover
+              project={project}
+              lang={lang}
               sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1023px) calc(100vw - 3rem), (max-width: 1399px) calc(58.333vw - 65px), 752px"
-              loading="lazy"
-              className={"object-cover " + " md:grayscale md:opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-[1.02] group-focus-visible:grayscale-0 group-focus-visible:opacity-100 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"}
+              className="md:grayscale md:opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-[1.02] group-focus-visible:grayscale-0 group-focus-visible:opacity-100 transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
             />
           </div>
 
           {/* Case Study 버튼 - 태블릿 이상에서만 */}
           <div className="hidden md:block absolute top-0 right-0 z-20 p-0 overflow-hidden pointer-events-none">
-            <div className="glass-panel bg-noise bg-white/10 border-t-0 border-r-0 border-white/20 rounded-bl-2xl lg:rounded-bl-3xl p-4 lg:p-6 opacity-0 translate-x-full -translate-y-full group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 transition-all duration-500 delay-100 flex flex-col items-center gap-2">
+            <div className="glass-panel bg-noise rounded-bl-2xl lg:rounded-bl-3xl p-4 lg:p-6 opacity-0 translate-x-full -translate-y-full group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 transition-all duration-500 delay-100 flex flex-col items-center gap-2">
               <span className="text-[9px] lg:text-[10px] font-bold uppercase tracking-widest text-white writing-vertical">
                 {caseStudyLabel}
               </span>

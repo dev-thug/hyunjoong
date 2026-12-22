@@ -1,31 +1,40 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertStaticContentRoutes, assertStaticHomeRoutes } from "./static-home-routes";
+import { assertStaticContentRoutes } from "./static-home-routes";
+
+const HOME_ROUTES = ["/ko", "/en"];
 
 test("accepts a prerender manifest with static Korean and English home routes", () => {
   assert.doesNotThrow(() =>
-    assertStaticHomeRoutes({
-      routes: {
-        "/ko": { compute: "static" },
-        "/en": { compute: "static" },
+    assertStaticContentRoutes(
+      {
+        routes: {
+          "/ko": { compute: "static" },
+          "/en": { compute: "static" },
+        },
       },
-    })
+      HOME_ROUTES
+    )
   );
 });
 
 test("fails closed when either locale home route is absent or dynamic", () => {
   assert.throws(
     () =>
-      assertStaticHomeRoutes({
-        routes: {
-          "/ko": { compute: "static" },
-          "/en": { compute: "dynamic" },
+      assertStaticContentRoutes(
+        {
+          routes: {
+            "/ko": { compute: "static" },
+            "/en": { compute: "dynamic" },
+          },
         },
-      }),
+        HOME_ROUTES
+      ),
     /\/en/
   );
 
-  assert.throws(() => assertStaticHomeRoutes({ routes: {} }), /\/ko.*\/en/);
+  assert.throws(() => assertStaticContentRoutes({ routes: {} }, HOME_ROUTES), /\/ko.*\/en/);
+  assert.throws(() => assertStaticContentRoutes({}, HOME_ROUTES), /\/ko.*\/en/);
 });
 
 

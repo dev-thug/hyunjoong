@@ -1,20 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { GET } from "./route";
-
-const withVercelEnv = async (
-  value: string,
-  run: () => Promise<void>
-): Promise<void> => {
-  const previous = process.env.VERCEL_ENV;
-  process.env.VERCEL_ENV = value;
-  try {
-    await run();
-  } finally {
-    if (previous === undefined) delete process.env.VERCEL_ENV;
-    else process.env.VERCEL_ENV = previous;
-  }
-};
+import { withVercelEnv } from "@/test-utils/with-vercel-env";
+import { GET, dynamic } from "./route";
 
 test("serves the concise discovery index as UTF-8 plain text", async () => {
   await withVercelEnv("production", async () => {
@@ -33,4 +20,8 @@ test("keeps preview discovery content empty", async () => {
     const response = await GET();
     assert.equal(await response.text(), "");
   });
+});
+
+test("is prerendered once at build time instead of revalidating", () => {
+  assert.equal(dynamic, "force-static");
 });

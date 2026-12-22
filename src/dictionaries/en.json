@@ -13,8 +13,6 @@
     "scroll": "Scroll",
     "architecture": "Software Engineer",
     "intelligence_subtitle": "Full-Stack · Cloud",
-    "meta_title": "Hyunjoong Kim | Software Engineer",
-    "meta_description": "Hyunjoong Kim is a software engineer and founder of Specify. He independently operates Specify, Mamma, and Petty, and writes about building software products.",
     "meta_title_template": "%s | Hyunjoong Kim",
     "open_for_ventures": "Open to collaboration"
   },
@@ -29,8 +27,6 @@
   "projects": {
     "title_bg": "PROJECTS",
     "title": "Projects",
-    "meta_title": "Projects",
-    "meta_description": "AI products and web and cloud systems, with the engineering behind them.",
     "page_subtitle": "AI products and web and cloud systems, with the engineering behind them.",
     "view_project": "View Project",
     "overview_heading": "Project Overview",
@@ -39,16 +35,12 @@
     "visit_service": "Visit Service",
     "visit_service_aria": "Visit {title} service (opens in new tab)",
     "case_study": "Case Study",
-    "view_project_aria": "View project: {title}",
-    "back_to_projects": "Back to Projects",
-    "back_to_projects_aria": "Go back to project list",
     "list_aria": "Project list"
   },
   "blog": {
     "page_title": "Blog",
     "page_heading": "Hyunjoong Kim's Technology Blog",
     "page_description": "Practical writing on AI agents, SDLC documentation automation, full-stack architecture, and product validation.",
-    "back_to_blog": "Back to Blog",
     "read_time": "read",
     "read_more": "Read more",
     "read_post_aria": "Read post: {title}",
@@ -72,11 +64,7 @@
     "toc_close": "Hide contents"
   },
   "profile": {
-    "meta_title": "Profile | Software Engineer",
-    "meta_description": "Profile of Hyunjoong Kim, a software engineer building products and systems for customers and teams.",
     "about_heading": "About Me",
-    "intro_para_1": "I build products and systems for the web and cloud.",
-    "intro_para_2": "Software becomes leverage when customers can use a product without getting stuck and teams have more time for important work.",
     "current_focus_heading": "Current Focus",
     "current_focus_cta": "Visit Specify",
     "tech_stack_heading": "Tech Stack",
@@ -85,15 +73,12 @@
     "cta_subtitle": "Open for new ventures and collaborations",
     "get_in_touch_cta": "Get in Touch",
     "open_contact_form_aria": "Open contact form",
-    "job_title": "Software Engineer",
     "intro_heading_prefix": "Software that creates ",
     "intro_heading_emphasis": "leverage",
     "intro_heading_suffix": ".",
     "visit_company_website_aria": "Visit {company} website"
   },
   "contact": {
-    "meta_title": "Contact",
-    "meta_description": "Send project collaboration, development, or technical consulting inquiries.",
     "eyebrow": "Contact",
     "title": "Tell me about your project",
     "subtitle": "Leave your name, contact details, and message. I will review it and reply by email.",
@@ -119,9 +104,6 @@
     "timeout_error": "The request timed out. Please try again."
   },
   "notFound": {
-    "title": "404",
-    "subtitle": "Beyond the Reach",
-    "description": "The page you are looking for has been moved or no longer exists in this architecture.",
-    "backHome": "Back to Home"
+    "title": "404"
   }
 }

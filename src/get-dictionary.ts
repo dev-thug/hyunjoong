@@ -14,3 +14,5 @@ export const getDictionary = cache(async (locale: string) => {
   }
   return dictionaries[locale]();
 });
+
+export type Dictionary = Awaited<ReturnType<typeof getDictionary>>;

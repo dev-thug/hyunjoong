@@ -1,27 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050505;
-  --foreground: #ffffff;
   /* Decorative heading opacity: >3:1 contrast for large text on #020202 (WCAG AA 1.4.3) */
   --heading-decorative-opacity: 0.4;
-  /* Section background decorative text (e.g. Projects "WORKS"); purely visual */
-  --heading-decorative-bg-opacity: 0.1;
-  --font-korean-system: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR";
+  --font-korean-system: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR";
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), var(--font-korean-system), var(--font-noto-sans-kr), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-korean-system), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    var(--font-korean-system), var(--font-noto-sans-kr), monospace;
-  /* Intentionally re-exposes the Next.js font CSS variable as a Tailwind v4 design token */
-  --font-montserrat: var(--font-montserrat);
+    var(--font-korean-system), monospace;
 }
 
 body {
-  font-family: var(--font-inter), var(--font-korean-system), var(--font-noto-sans-kr), system-ui, sans-serif;
+  font-family: var(--font-inter), var(--font-korean-system), system-ui, sans-serif;
   background-color: #050505;
   color: #ffffff;
   overflow-x: hidden;
@@ -61,13 +53,6 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
 }
 
-.glass-interactive:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
-  transition: all 0.5s ease;
-}
-
 .writing-vertical {
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -75,7 +60,7 @@ body {
 
 /* Font Classes */
 .font-montserrat {
-  font-family: var(--font-montserrat), var(--font-korean-system), var(--font-noto-sans-kr), sans-serif;
+  font-family: var(--font-montserrat), var(--font-korean-system), sans-serif;
 }
 
 .spotlight-copy::before {
@@ -87,25 +72,7 @@ body {
   color: rgb(255 255 255 / var(--heading-decorative-opacity));
 }
 
-/* Section background decorative text (e.g. Projects "WORKS" bg) */
-.heading-decorative-bg {
-  color: rgb(255 255 255 / var(--heading-decorative-bg-opacity));
-}
-
 /* Cinematic Entrance Animations */
-@keyframes revealText {
-  0% {
-    opacity: 0;
-    transform: translateY(100px) skewY(5deg);
-    filter: blur(20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) skewY(0);
-    filter: blur(0);
-  }
-}
-
 @keyframes fadeInUp {
   0% {
     opacity: 0;
@@ -119,27 +86,11 @@ body {
 
 /* Honor user motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .animate-reveal,
-  .animate-fade-up {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
-  .animate-reveal { will-change: auto; }
-
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-.animate-reveal {
-  animation: revealText 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0;
-  will-change: transform, opacity, filter;
 }
 
 .animate-fade-up {
@@ -156,9 +107,6 @@ body {
 .delay-400 {
   animation-delay: 0.4s;
 }
-.delay-500 {
-  animation-delay: 0.5s;
-}
 .delay-600 {
   animation-delay: 0.6s;
 }
@@ -167,6 +115,14 @@ body {
 }
 .delay-1000 {
   animation-delay: 1s;
+}
+
+/* After the base rule: same specificity, so source order decides. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* Prose Custom Styling for MDX Content */
@@ -478,10 +434,10 @@ body {
     background: #ffffff;
     color: #000000;
   }
-  .glass-panel, .heading-decorative-bg {
+  .glass-panel {
     background: transparent !important;
   }
-  .heading-decorative, .heading-decorative-bg {
+  .heading-decorative {
     color: #000000 !important;
   }
 }

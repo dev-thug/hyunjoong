@@ -11,7 +11,7 @@ async function main(): Promise<void> {
   const postsDir = path.join(rootDir, "src/content/posts");
 
   const fileNames = (await fs.readdir(postsDir))
-    .filter((fileName) => /\.(mdx|md)$/.test(fileName))
+    .filter((fileName) => fileName.endsWith(".mdx"))
     .sort();
 
   const parsedFiles = await Promise.all(

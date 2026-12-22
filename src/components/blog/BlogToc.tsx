@@ -12,15 +12,14 @@ interface BlogTocLabels {
 
 interface BlogTocProps {
   items: TocItem[];
-  activeId?: string;
   labels: BlogTocLabels;
-  mode?: "mobile" | "desktop" | "both";
-  observeOn?: "mobile" | "desktop" | "always";
+  /** Which layout to render. Headings are tracked only while that layout is the visible one. */
+  mode: "mobile" | "desktop";
 }
 
 const getItemClassName = (item: TocItem, isActive: boolean): string => {
   const base =
-    "block rounded-md px-2.5 py-1.5 text-sm leading-6 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20";
+    "block rounded-md px-2.5 py-1.5 text-sm leading-6 transition-colors";
   const depthClass = item.level === 3 ? "ml-3 text-slate-400" : "font-medium text-slate-300";
   const activeClass = isActive
     ? "bg-white/6 text-zinc-100"
@@ -30,30 +29,19 @@ const getItemClassName = (item: TocItem, isActive: boolean): string => {
 
 export default function BlogToc({
   items,
-  activeId,
   labels,
-  mode = "both",
-  observeOn = "always",
+  mode,
 }: BlogTocProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState<string | undefined>();
-
-  const shouldEnableByViewport = (target: "mobile" | "desktop" | "always") => {
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-    return (
-      target === "always" ||
-      (target === "mobile" && !isDesktop) ||
-      (target === "desktop" && isDesktop)
-    );
-  };
 
   useEffect(() => {
     if (items.length === 0) {
       return;
     }
 
-    const isObserverEnabled = shouldEnableByViewport(observeOn);
-    if (!isObserverEnabled) {
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+    if ((mode === "desktop") !== isDesktop) {
       return;
     }
 
@@ -82,12 +70,11 @@ export default function BlogToc({
 
     headings.forEach((heading) => observer.observe(heading));
     return () => observer.disconnect();
-  }, [items, observeOn]);
+  }, [items, mode]);
 
   const tocList = useMemo(() => {
-    const resolvedActiveId = activeId ?? activeHeadingId;
     return items.map((item) => {
-      const isActive = item.id === resolvedActiveId;
+      const isActive = item.id === activeHeadingId;
       return (
         <li key={item.id}>
           <Link
@@ -103,7 +90,7 @@ export default function BlogToc({
         </li>
       );
     });
-  }, [items, activeHeadingId, activeId]);
+  }, [items, activeHeadingId]);
 
   if (items.length === 0) {
     return null;
@@ -114,12 +101,7 @@ export default function BlogToc({
     display: isExpanded ? "block" : "none",
   };
 
-  const showMobile = mode === "both" || mode === "mobile";
-  const showDesktop = mode === "both" || mode === "desktop";
-
-  return (
-    <>
-      {showMobile ? (
+  return mode === "mobile" ? (
       <div className="mb-6 lg:hidden">
         <button
           type="button"
@@ -133,15 +115,13 @@ export default function BlogToc({
         <nav
           id={panelId}
           aria-label={labels.tocTitle}
-          className="glass-panel mt-2 rounded-lg border border-white/10 p-2.5"
+          className="glass-panel mt-2 rounded-lg p-2.5"
           style={mobilePanelStyle}
         >
           <ul className="space-y-1">{tocList}</ul>
         </nav>
       </div>
-      ) : null}
-
-      {showDesktop ? (
+  ) : (
       <aside className="hidden lg:block lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto">
         <nav
           aria-label={labels.tocTitle}
@@ -153,7 +133,5 @@ export default function BlogToc({
           <ul className="space-y-1">{tocList}</ul>
         </nav>
       </aside>
-      ) : null}
-    </>
   );
 }

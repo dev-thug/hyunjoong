@@ -1,61 +1,25 @@
+import type { ReactNode } from "react";
 import Link from "@/components/IntentLink";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import type { Dictionary } from "@/get-dictionary";
 
 interface PaginationProps {
-  basePath: string;
-  currentPage: number;
-  totalPages: number;
-  query?: string;
-  ariaLabel: string;
-  firstLabel: string;
-  lastLabel: string;
-  prevLabel: string;
-  nextLabel: string;
-  pageLabel: string;
-  goToPageLabel: string;
-  currentPageLabel: string;
-  className?: string;
+  /** Path of page 1; page N lives at `${basePath}/page/N`. */
+  readonly basePath: string;
+  readonly currentPage: number;
+  readonly totalPages: number;
+  readonly labels: Dictionary["blog"];
 }
 
 const ELLIPSIS = "ellipsis";
 const MAX_VISIBLE_PAGES_WITHOUT_ELLIPSIS = 7;
 
-const combineClassNames = (...values: Array<string | undefined>) =>
-  values.filter(Boolean).join(" ");
-
-const normalizeBasePath = (basePath: string) => {
-  if (basePath === "/") {
-    return "/";
-  }
-
-  return basePath.replace(/\/+$/, "");
-};
-
-const getPageHref = (basePath: string, page: number, query?: string) => {
-  const normalizedQuery = query?.trim();
-  let pagePath = basePath;
-
-  if (page > 1) {
-    pagePath = basePath === "/" ? `/page/${page}` : `${basePath}/page/${page}`;
-  }
-
-  if (!normalizedQuery) {
-    return pagePath;
-  }
-
-  const queryParams = new URLSearchParams({ q: normalizedQuery });
-  return `${pagePath}?${queryParams.toString()}`;
-};
-
-const PAGE_PLACEHOLDER = "{page}";
-
-const getCurrentPageAriaLabel = (label: string, pageLabel: string, page: number) => {
-  if (label.includes(PAGE_PLACEHOLDER)) {
-    return label.replace(PAGE_PLACEHOLDER, String(page));
-  }
-
-  return `${label}: ${pageLabel} ${page}`;
-};
+const BUTTON_CLASS =
+  "inline-flex min-w-9 h-9 items-center justify-center rounded-md border text-sm transition-colors duration-200";
+const LINK_CLASS = "border-gray-800 text-gray-400 hover:text-white hover:border-gray-700";
+const CURRENT_CLASS = "bg-white/10 border-white/30 text-white";
+const DISABLED_CLASS = "border-gray-800 text-gray-600 cursor-not-allowed pointer-events-none";
+const TEXT_STEP_CLASS = "px-2 hidden sm:inline-flex";
 
 const getPageItems = (currentPage: number, totalPages: number): Array<number | typeof ELLIPSIS> => {
   if (totalPages <= MAX_VISIBLE_PAGES_WITHOUT_ELLIPSIS) {
@@ -83,190 +47,101 @@ const getPageItems = (currentPage: number, totalPages: number): Array<number | t
   return items;
 };
 
-const Pagination = ({
-  basePath,
-  currentPage,
-  totalPages,
-  query,
-  ariaLabel,
-  firstLabel,
-  lastLabel,
-  prevLabel,
-  nextLabel,
-  pageLabel,
-  goToPageLabel,
-  currentPageLabel,
+/** A link to `href`, or the same box rendered disabled when there is nowhere to go. */
+const PageStep = ({
+  href,
+  label,
   className,
-}: PaginationProps) => {
+  children,
+}: {
+  href: string | null;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) => {
+  const stepClassName = [BUTTON_CLASS, href ? LINK_CLASS : DISABLED_CLASS, className]
+    .filter(Boolean)
+    .join(" ");
+
+  return href ? (
+    <Link href={href} aria-label={label} className={stepClassName}>
+      {children}
+    </Link>
+  ) : (
+    <span aria-label={label} aria-disabled="true" className={stepClassName}>
+      {children}
+    </span>
+  );
+};
+
+const Pagination = ({ basePath, currentPage, totalPages, labels }: PaginationProps) => {
   if (totalPages <= 1) {
     return null;
   }
 
-  const safeTotalPages = Math.max(1, totalPages);
-  const safeCurrentPage = Math.min(Math.max(currentPage, 1), safeTotalPages);
-  const safeBasePath = normalizeBasePath(basePath);
-  const pageItems = getPageItems(safeCurrentPage, safeTotalPages);
-  const hasPrevious = safeCurrentPage > 1;
-  const hasNext = safeCurrentPage < safeTotalPages;
-  const hasFirst = safeCurrentPage > 1;
-  const hasLast = safeCurrentPage < safeTotalPages;
-  const firstHref = getPageHref(safeBasePath, 1, query);
-  const lastHref = getPageHref(safeBasePath, safeTotalPages, query);
-  const previousHref = getPageHref(safeBasePath, safeCurrentPage - 1, query);
-  const nextHref = getPageHref(safeBasePath, safeCurrentPage + 1, query);
-
-  const baseButtonClassName =
-    "inline-flex min-w-9 h-9 items-center justify-center rounded-md border text-sm transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/20";
-  const defaultButtonClassName =
-    "border-gray-800 text-gray-400 hover:text-white hover:border-gray-700";
-  const activeButtonClassName = "bg-white/10 border-white/30 text-white";
-  const disabledButtonClassName = "border-gray-800 text-gray-600 cursor-not-allowed pointer-events-none";
+  const getPageHref = (page: number) => (page > 1 ? `${basePath}/page/${page}` : basePath);
+  const hasPrevious = currentPage > 1;
+  const hasNext = currentPage < totalPages;
 
   return (
-    <nav aria-label={ariaLabel} className={className}>
+    <nav aria-label={labels.pagination} className="mt-10 flex justify-center">
       <ul className="flex flex-wrap items-center justify-center gap-2">
         <li>
-          {hasFirst ? (
-            <Link
-              href={firstHref}
-              aria-label={firstLabel}
-              className={combineClassNames(
-                baseButtonClassName,
-                defaultButtonClassName,
-                "px-2 hidden sm:inline-flex"
-              )}
-            >
-              {firstLabel}
-            </Link>
-          ) : (
-            <span
-              aria-label={firstLabel}
-              aria-disabled="true"
-              className={combineClassNames(
-                baseButtonClassName,
-                disabledButtonClassName,
-                "px-2 hidden sm:inline-flex"
-              )}
-            >
-              {firstLabel}
-            </span>
-          )}
+          <PageStep href={hasPrevious ? getPageHref(1) : null} label={labels.first} className={TEXT_STEP_CLASS}>
+            {labels.first}
+          </PageStep>
         </li>
 
         <li>
-          {hasPrevious ? (
-            <Link
-              href={previousHref}
-              aria-label={prevLabel}
-              className={combineClassNames(baseButtonClassName, defaultButtonClassName)}
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">{prevLabel}</span>
-            </Link>
-          ) : (
-            <span
-              aria-label={prevLabel}
-              aria-disabled="true"
-              className={combineClassNames(baseButtonClassName, disabledButtonClassName)}
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">{prevLabel}</span>
-            </span>
-          )}
+          <PageStep href={hasPrevious ? getPageHref(currentPage - 1) : null} label={labels.prev_page}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">{labels.prev_page}</span>
+          </PageStep>
         </li>
 
-        {pageItems.map((item, index) => {
-          if (item === ELLIPSIS) {
-            return (
-              <li
-                key={`${ELLIPSIS}-${index.toString()}`}
-                className="inline-flex min-w-9 h-9 items-center justify-center text-gray-500"
-                aria-hidden="true"
-              >
-                ...
-              </li>
-            );
-          }
-
-          const isCurrent = item === safeCurrentPage;
-          const href = getPageHref(safeBasePath, item, query);
-
-          return (
+        {getPageItems(currentPage, totalPages).map((item, index) =>
+          item === ELLIPSIS ? (
+            <li
+              key={`${ELLIPSIS}-${index}`}
+              className="inline-flex min-w-9 h-9 items-center justify-center text-gray-500"
+              aria-hidden="true"
+            >
+              ...
+            </li>
+          ) : (
             <li key={item}>
-              {isCurrent ? (
+              {item === currentPage ? (
                 <span
-                  aria-label={getCurrentPageAriaLabel(currentPageLabel, pageLabel, item)}
+                  aria-label={labels.current_page.replace("{page}", String(item))}
                   aria-current="page"
-                  className={combineClassNames(baseButtonClassName, activeButtonClassName)}
+                  className={`${BUTTON_CLASS} ${CURRENT_CLASS}`}
                 >
                   {item}
                 </span>
               ) : (
-                <Link
-                  href={href}
-                  aria-label={`${goToPageLabel}: ${pageLabel} ${item}`}
-                  className={combineClassNames(baseButtonClassName, defaultButtonClassName)}
-                >
+                <PageStep href={getPageHref(item)} label={`${labels.go_to_page}: ${labels.page} ${item}`}>
                   {item}
-                </Link>
+                </PageStep>
               )}
             </li>
-          );
-        })}
+          )
+        )}
 
         <li>
-          {hasNext ? (
-            <Link
-              href={nextHref}
-              aria-label={nextLabel}
-              className={combineClassNames(baseButtonClassName, defaultButtonClassName)}
-            >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">{nextLabel}</span>
-            </Link>
-          ) : (
-            <span
-              aria-label={nextLabel}
-              aria-disabled="true"
-              className={combineClassNames(baseButtonClassName, disabledButtonClassName)}
-            >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">{nextLabel}</span>
-            </span>
-          )}
+          <PageStep href={hasNext ? getPageHref(currentPage + 1) : null} label={labels.next_page}>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">{labels.next_page}</span>
+          </PageStep>
         </li>
 
         <li>
-          {hasLast ? (
-            <Link
-              href={lastHref}
-              aria-label={lastLabel}
-              className={combineClassNames(
-                baseButtonClassName,
-                defaultButtonClassName,
-                "px-2 hidden sm:inline-flex"
-              )}
-            >
-              {lastLabel}
-            </Link>
-          ) : (
-            <span
-              aria-label={lastLabel}
-              aria-disabled="true"
-              className={combineClassNames(
-                baseButtonClassName,
-                disabledButtonClassName,
-                "px-2 hidden sm:inline-flex"
-              )}
-            >
-              {lastLabel}
-            </span>
-          )}
+          <PageStep href={hasNext ? getPageHref(totalPages) : null} label={labels.last} className={TEXT_STEP_CLASS}>
+            {labels.last}
+          </PageStep>
         </li>
       </ul>
     </nav>
   );
 };
 
-export type { PaginationProps };
 export default Pagination;

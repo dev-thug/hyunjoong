@@ -1,6 +1,7 @@
+import type { ContactEmailConfig } from "./config";
 import type { ContactPayload } from "./validation";
 
-export interface ContactEmailContent {
+interface ContactEmailContent {
   readonly subject: string;
   readonly text: string;
   readonly html: string;
@@ -22,7 +23,9 @@ export const buildContactEmailContent = (
   const submittedAtIso = submittedAt.toISOString();
 
   return {
-    subject: `New contact inquiry from ${payload.name}`,
+    // A mail subject is a single header line: collapse control characters
+    // so a name can never continue into another header.
+    subject: `New contact inquiry from ${payload.name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim()}`,
     text: [
       "New contact inquiry",
       "",
@@ -44,4 +47,30 @@ export const buildContactEmailContent = (
       `<p>${escapeHtml(payload.message).replace(/\n/g, "<br />")}</p>`,
     ].join(""),
   };
+};
+
+/** The one call this module makes on the mail provider, so tests can stand in for it. */
+export type ContactEmailTransport = (message: {
+  readonly from: string;
+  readonly to: string[];
+  readonly subject: string;
+  readonly text: string;
+  readonly html: string;
+}) => Promise<{ readonly error: unknown }>;
+
+export const deliverContactEmail = async (
+  payload: ContactPayload,
+  { fromEmail, toEmail }: Pick<ContactEmailConfig, "fromEmail" | "toEmail">,
+  send: ContactEmailTransport
+): Promise<void> => {
+  const { error } = await send({
+    from: fromEmail,
+    to: [toEmail],
+    ...buildContactEmailContent(payload),
+  });
+
+  // The provider reports failures in the result instead of throwing.
+  if (error) {
+    throw new Error("Failed to send contact email", { cause: error });
+  }
 };

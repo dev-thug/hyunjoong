@@ -1,11 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  assertStaticHomeRoutes,
   assertStaticContentRoutes,
   type PrerenderManifest,
 } from "../src/lib/static-home-routes";
-import { BLOG_POSTS_PAGE_SIZE, getAllPosts } from "../src/lib/posts";
+import { getAllPosts, getBlogPageCount } from "../src/lib/posts";
 import { getAllProjects } from "../src/lib/projects";
 
 const main = async (): Promise<void> => {
@@ -14,11 +13,10 @@ const main = async (): Promise<void> => {
     await readFile(manifestPath, "utf8")
   ) as PrerenderManifest;
 
-  assertStaticHomeRoutes(manifest);
   const [posts, projects] = await Promise.all([getAllPosts(), getAllProjects()]);
   const archivePaths = ["ko", "en"].flatMap(lang => {
-    const pages = Math.ceil(posts.filter(post => post.lang === lang).length / BLOG_POSTS_PAGE_SIZE);
-    return ["/" + lang + "/blog", ...Array.from({ length: Math.max(0, pages - 1) }, (_, index) => "/" + lang + "/blog/page/" + (index + 2))];
+    const pages = getBlogPageCount(posts.filter(post => post.lang === lang).length);
+    return ["/" + lang + "/blog", ...Array.from({ length: pages - 1 }, (_, index) => "/" + lang + "/blog/page/" + (index + 2))];
   });
   const corePaths = ["ko", "en"].flatMap(lang => ["", "/profile", "/projects", "/contact"].map(pathname => "/" + lang + pathname));
   const paths = [

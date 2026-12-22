@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Locale } from "@/i18n-config";
 import { CONTACT_FIELD_LIMITS } from "@/lib/contact/field-limits";
+import type {
+  ContactFieldErrors,
+  ContactPayload,
+} from "@/lib/contact/validation";
 import {
   CONTACT_FORM_INITIAL_STATE,
   createContactFieldErrorId,
   getContactFieldAriaDescribedBy,
   type ContactFormField,
-  type ContactFormFieldErrors,
   type ContactFormState,
 } from "./contact-form-state";
 
@@ -34,35 +38,31 @@ interface ContactDictionary {
 
 interface ContactFormProps {
   readonly dict: ContactDictionary;
-  readonly lang: string;
+  readonly lang: Locale;
 }
 
 interface ContactApiResponse {
   readonly ok: boolean;
   readonly message?: string;
-  readonly fieldErrors?: ContactFormFieldErrors;
+  readonly fieldErrors?: ContactFieldErrors;
 }
 
-interface ContactFormValues {
-  readonly name: string;
-  readonly contact: string;
-  readonly message: string;
-  readonly company: string;
-}
+const CONTROL_CLASS_NAME =
+  "rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus-visible:border-white/30 focus-visible:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
 
-const INPUT_CLASS_NAME =
-  "min-h-12 w-full rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus-visible:border-white/30 focus-visible:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
-
-const TEXTAREA_CLASS_NAME =
-  "min-h-40 w-full resize-y rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus-visible:border-white/30 focus-visible:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
-
-const createFieldErrorClassName = (hasError: boolean): string => {
-  return hasError ? "mt-2 text-xs text-red-300" : "sr-only";
-};
+// Fields with `inputProps` render an <input>; the others render a <textarea>.
+const CONTACT_FIELDS: readonly {
+  readonly name: ContactFormField;
+  readonly inputProps?: { readonly type: "text"; readonly autoComplete: string };
+}[] = [
+  { name: "name", inputProps: { type: "text", autoComplete: "name" } },
+  { name: "contact", inputProps: { type: "text", autoComplete: "on" } },
+  { name: "message" },
+];
 
 const getTrimmedFormValue = (
   formData: FormData,
-  key: keyof ContactFormValues
+  key: keyof ContactPayload
 ): string => {
   const value = formData.get(key);
 
@@ -73,7 +73,7 @@ const getTrimmedFormValue = (
   return value.trim();
 };
 
-const getContactFormValues = (form: HTMLFormElement): ContactFormValues => {
+const getContactFormValues = (form: HTMLFormElement): ContactPayload => {
   const formData = new FormData(form);
 
   return {
@@ -85,22 +85,14 @@ const getContactFormValues = (form: HTMLFormElement): ContactFormValues => {
 };
 
 const getRequiredFieldErrors = (
-  values: ContactFormValues,
+  values: ContactPayload,
   dict: ContactDictionary
-): ContactFormFieldErrors => {
-  return {
-    name: values.name ? undefined : dict.validation.name_required,
-    contact: values.contact ? undefined : dict.validation.contact_required,
-    message: values.message ? undefined : dict.validation.message_required,
-  };
-};
-
-const getActiveFieldErrors = (
-  fieldErrors: ContactFormFieldErrors
-): ContactFormFieldErrors => {
+): ContactFieldErrors => {
   return Object.fromEntries(
-    Object.entries(fieldErrors).filter(([, error]) => error)
-  ) as ContactFormFieldErrors;
+    CONTACT_FIELDS.filter(({ name }) => !values[name]).map(
+      ({ name }) => [name, dict.validation[`${name}_required`]] as const
+    )
+  );
 };
 
 const ContactForm = ({ dict, lang }: ContactFormProps) => {
@@ -121,9 +113,7 @@ const ContactForm = ({ dict, lang }: ContactFormProps) => {
 
     const form = event.currentTarget;
     const values = getContactFormValues(form);
-    const fieldErrors = getActiveFieldErrors(
-      getRequiredFieldErrors(values, dict)
-    );
+    const fieldErrors = getRequiredFieldErrors(values, dict);
 
     if (Object.keys(fieldErrors).length > 0) {
       setFormState({
@@ -193,105 +183,57 @@ const ContactForm = ({ dict, lang }: ContactFormProps) => {
     }
   };
 
-  const renderFieldError = (field: ContactFormField) => {
-    const error = formState.fieldErrors[field];
-
-    return (
-      <p
-        role={error ? "alert" : undefined}
-        id={createContactFieldErrorId(field)}
-        className={createFieldErrorClassName(Boolean(error))}
-      >
-        {error}
-      </p>
-    );
-  };
-
   return (
     <form
       onSubmit={handleSubmit}
-      className="glass-panel bg-noise rounded-3xl border border-white/10 p-4 shadow-2xl shadow-black/20 sm:p-6 lg:p-8"
+      className="glass-panel bg-noise rounded-3xl border p-4 shadow-2xl shadow-black/20 sm:p-6 lg:p-8"
       noValidate
     >
       <div className="space-y-5">
-        <div>
-          <label
-            htmlFor="name"
-            className="mb-2 block text-xs font-mono uppercase tracking-[0.18em] text-gray-400"
-          >
-            {dict.fields.name}
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            minLength={CONTACT_FIELD_LIMITS.nameMinLength}
-            maxLength={CONTACT_FIELD_LIMITS.nameMaxLength}
-            placeholder={dict.fields.name_placeholder}
-            className={INPUT_CLASS_NAME}
-            aria-invalid={formState.fieldErrors.name ? "true" : undefined}
-            aria-describedby={getContactFieldAriaDescribedBy(
-              "name",
+        {CONTACT_FIELDS.map(({ name, inputProps }) => {
+          const error = formState.fieldErrors[name];
+          const controlProps = {
+            id: name,
+            name,
+            ...inputProps,
+            minLength: CONTACT_FIELD_LIMITS[`${name}MinLength`],
+            maxLength: CONTACT_FIELD_LIMITS[`${name}MaxLength`],
+            placeholder: dict.fields[`${name}_placeholder`],
+            className: `${
+              inputProps ? "min-h-12 w-full" : "min-h-40 w-full resize-y"
+            } ${CONTROL_CLASS_NAME}`,
+            "aria-invalid": error ? ("true" as const) : undefined,
+            "aria-describedby": getContactFieldAriaDescribedBy(
+              name,
               formState.fieldErrors
-            )}
-            disabled={isSubmitting}
-            required
-          />
-          {renderFieldError("name")}
-        </div>
+            ),
+            disabled: isSubmitting,
+            required: true,
+          };
 
-        <div>
-          <label
-            htmlFor="contact"
-            className="mb-2 block text-xs font-mono uppercase tracking-[0.18em] text-gray-400"
-          >
-            {dict.fields.contact}
-          </label>
-          <input
-            id="contact"
-            name="contact"
-            type="text"
-            autoComplete="on"
-            minLength={CONTACT_FIELD_LIMITS.contactMinLength}
-            maxLength={CONTACT_FIELD_LIMITS.contactMaxLength}
-            placeholder={dict.fields.contact_placeholder}
-            className={INPUT_CLASS_NAME}
-            aria-invalid={formState.fieldErrors.contact ? "true" : undefined}
-            aria-describedby={getContactFieldAriaDescribedBy(
-              "contact",
-              formState.fieldErrors
-            )}
-            disabled={isSubmitting}
-            required
-          />
-          {renderFieldError("contact")}
-        </div>
-
-        <div>
-          <label
-            htmlFor="message"
-            className="mb-2 block text-xs font-mono uppercase tracking-[0.18em] text-gray-400"
-          >
-            {dict.fields.message}
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            minLength={CONTACT_FIELD_LIMITS.messageMinLength}
-            maxLength={CONTACT_FIELD_LIMITS.messageMaxLength}
-            placeholder={dict.fields.message_placeholder}
-            className={TEXTAREA_CLASS_NAME}
-            aria-invalid={formState.fieldErrors.message ? "true" : undefined}
-            aria-describedby={getContactFieldAriaDescribedBy(
-              "message",
-              formState.fieldErrors
-            )}
-            disabled={isSubmitting}
-            required
-          />
-          {renderFieldError("message")}
-        </div>
+          return (
+            <div key={name}>
+              <label
+                htmlFor={name}
+                className="mb-2 block text-xs font-mono uppercase tracking-[0.18em] text-gray-400"
+              >
+                {dict.fields[name]}
+              </label>
+              {inputProps ? (
+                <input {...controlProps} />
+              ) : (
+                <textarea {...controlProps} />
+              )}
+              <p
+                role={error ? "alert" : undefined}
+                id={createContactFieldErrorId(name)}
+                className={error ? "mt-2 text-xs text-red-300" : "sr-only"}
+              >
+                {error}
+              </p>
+            </div>
+          );
+        })}
 
         <div className="hidden">
           <label htmlFor="company" aria-hidden="true">

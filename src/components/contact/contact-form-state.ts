@@ -1,17 +1,13 @@
-export type ContactFormField = "name" | "contact" | "message";
+import type { ContactFieldErrors } from "@/lib/contact/validation";
 
-export interface ContactFormFieldErrors {
-  readonly name?: string;
-  readonly contact?: string;
-  readonly message?: string;
-}
+export type ContactFormField = keyof ContactFieldErrors;
 
-export type ContactFormStatus = "idle" | "submitting" | "success" | "error";
+type ContactFormStatus = "idle" | "submitting" | "success" | "error";
 
 export interface ContactFormState {
   readonly status: ContactFormStatus;
   readonly message: string;
-  readonly fieldErrors: ContactFormFieldErrors;
+  readonly fieldErrors: ContactFieldErrors;
 }
 
 export const CONTACT_FORM_INITIAL_STATE: ContactFormState = {
@@ -28,7 +24,7 @@ export const createContactFieldErrorId = (
 
 export const getContactFieldAriaDescribedBy = (
   field: ContactFormField,
-  fieldErrors: ContactFormFieldErrors
+  fieldErrors: ContactFieldErrors
 ): string | undefined => {
   if (!fieldErrors[field]) {
     return undefined;

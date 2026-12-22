@@ -5,23 +5,9 @@ import { BLOG_POSTS_PAGE_SIZE, getAllPosts } from "@/lib/posts";
 import { getAllProjects } from "@/lib/projects";
 import sitemap from "./sitemap";
 import { getSiteBaseUrl } from "@/lib/site-config";
+import { withVercelEnv } from "@/test-utils/with-vercel-env";
 
 const baseUrl = getSiteBaseUrl();
-
-const withVercelEnv = async <T>(
-  value: string | undefined,
-  run: () => Promise<T>
-): Promise<T> => {
-  const previous = process.env.VERCEL_ENV;
-  if (value === undefined) delete process.env.VERCEL_ENV;
-  else process.env.VERCEL_ENV = value;
-  try {
-    return await run();
-  } finally {
-    if (previous === undefined) delete process.env.VERCEL_ENV;
-    else process.env.VERCEL_ENV = previous;
-  }
-};
 
 test("includes only valid localized blog pagination URLs and alternates", async () => {
   await withVercelEnv("production", async () => {
@@ -167,5 +153,40 @@ test("uses explicit project update dates on detail and projects index pages", as
 test("does not publish a preview sitemap with production canonical URLs", async () => {
   await withVercelEnv("preview", async () => {
     assert.deepEqual(await sitemap(), []);
+  });
+});
+
+test("keeps the static routes in a stable order with their crawl hints", async () => {
+  await withVercelEnv("production", async () => {
+    const entries = await sitemap();
+
+    assert.deepEqual(
+      entries.slice(0, 10).map((entry) => [
+        entry.url.slice(baseUrl.length),
+        entry.changeFrequency,
+        entry.priority,
+      ]),
+      [
+        ["/ko", "monthly", 1],
+        ["/en", "monthly", 1],
+        ["/ko/blog", "weekly", 0.9],
+        ["/en/blog", "weekly", 0.9],
+        ["/ko/projects", "weekly", 0.9],
+        ["/en/projects", "weekly", 0.9],
+        ["/ko/profile", "monthly", 0.7],
+        ["/en/profile", "monthly", 0.7],
+        ["/ko/contact", "monthly", 0.7],
+        ["/en/contact", "monthly", 0.7],
+      ]
+    );
+    for (const entry of entries.slice(0, 10)) {
+      const path = entry.url.slice(`${baseUrl}/ko`.length);
+      assert.deepEqual(entry.alternates?.languages, {
+        ko: `${baseUrl}/ko${path}`,
+        en: `${baseUrl}/en${path}`,
+        "x-default": `${baseUrl}/ko${path}`,
+      });
+    }
+    assert.ok(entries.every((entry) => !entry.url.endsWith("/feed.xml")));
   });
 });

@@ -1,4 +1,4 @@
-import type { NavLink, SocialLink } from "@/types/navigation";
+import type { NavLink } from "@/types/navigation";
 import type { Locale } from "@/i18n-config";
 
 export type NavLabels = {
@@ -23,7 +23,7 @@ export function getNavLinks(lang: Locale, labels: NavLabels): NavLink[] {
 export const getContactHref = (lang: Locale): string => `/${lang}/contact`;
 
 /**
- * 소셜 미디어 링크 키 (keyed lookup용)
+ * 소셜 미디어 링크
  */
 export const SOCIAL_LINK_MAP = {
   github: {
@@ -46,17 +46,6 @@ export const SOCIAL_LINK_MAP = {
   "github" | "linkedin" | "x",
   { href: string; label: string; handle?: string; ariaLabel: string }
 >;
-
-export type SocialLinkKey = keyof typeof SOCIAL_LINK_MAP;
-
-/**
- * 소셜 미디어 링크 (legacy array — derived from SOCIAL_LINK_MAP)
- */
-export const SOCIAL_LINKS: readonly SocialLink[] = [
-  SOCIAL_LINK_MAP.github,
-  SOCIAL_LINK_MAP.linkedin,
-  SOCIAL_LINK_MAP.x,
-] as const;
 
 /**
  * 브랜드 정보

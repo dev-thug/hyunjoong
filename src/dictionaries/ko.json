@@ -13,8 +13,6 @@
     "scroll": "스크롤",
     "architecture": "소프트웨어 엔지니어",
     "intelligence_subtitle": "풀스택 · 클라우드",
-    "meta_title": "김현중 | 소프트웨어 엔지니어",
-    "meta_description": "소프트웨어 엔지니어이자 Specify 창업자인 김현중이 Specify·맘마·페티를 1인으로 운영하며 제품과 소프트웨어 개발 경험을 기록합니다.",
     "meta_title_template": "%s | 김현중",
     "open_for_ventures": "새로운 협업을 환영합니다"
   },
@@ -29,8 +27,6 @@
   "projects": {
     "title_bg": "PROJECTS",
     "title": "프로젝트",
-    "meta_title": "프로젝트",
-    "meta_description": "직접 만든 AI 제품과 웹·클라우드 시스템의 구현 과정을 소개합니다.",
     "page_subtitle": "직접 만든 AI 제품과 웹·클라우드 시스템의 구현 과정을 소개합니다.",
     "view_project": "프로젝트 보기",
     "overview_heading": "프로젝트 개요",
@@ -39,16 +35,12 @@
     "visit_service": "서비스 방문",
     "visit_service_aria": "{title} 서비스 방문 (새 탭에서 열림)",
     "case_study": "케이스 스터디",
-    "view_project_aria": "{title} 프로젝트 보기",
-    "back_to_projects": "프로젝트로 돌아가기",
-    "back_to_projects_aria": "프로젝트 목록으로 돌아가기",
     "list_aria": "프로젝트 목록"
   },
   "blog": {
     "page_title": "Blog",
     "page_heading": "김현중 기술 블로그",
     "page_description": "AI 에이전트, SDLC 문서 자동화, 풀스택 아키텍처와 제품 검증에 대한 실전 기록.",
-    "back_to_blog": "블로그로 돌아가기",
     "read_time": "읽기",
     "read_more": "더 읽기",
     "read_post_aria": "{title} 포스트 읽기",
@@ -72,11 +64,7 @@
     "toc_close": "목차 닫기"
   },
   "profile": {
-    "meta_title": "프로필 | 소프트웨어 엔지니어",
-    "meta_description": "고객과 팀을 위한 제품과 시스템을 만드는 소프트웨어 엔지니어 김현중의 프로필.",
     "about_heading": "소개",
-    "intro_para_1": "웹과 클라우드 환경에서 제품과 시스템을 만듭니다.",
-    "intro_para_2": "고객이 제품을 막힘없이 쓰고, 팀이 중요한 일에 더 많은 시간을 쓸 수 있다면 소프트웨어는 레버리지가 됩니다.",
     "current_focus_heading": "현재 집중",
     "current_focus_cta": "스페시파이 방문하기",
     "tech_stack_heading": "기술 스택",
@@ -85,15 +73,12 @@
     "cta_subtitle": "새로운 도전과 협업을 환영합니다",
     "get_in_touch_cta": "연락하기",
     "open_contact_form_aria": "연락 양식 열기",
-    "job_title": "소프트웨어 엔지니어",
     "intro_heading_prefix": "더 큰 일을 가능하게 하는 ",
     "intro_heading_emphasis": "소프트웨어",
     "intro_heading_suffix": "를 만듭니다.",
     "visit_company_website_aria": "{company} 웹사이트 방문"
   },
   "contact": {
-    "meta_title": "Contact",
-    "meta_description": "프로젝트 협업, 개발 문의, 기술 컨설팅 요청을 남겨 주세요.",
     "eyebrow": "Contact",
     "title": "프로젝트 이야기를 들려주세요",
     "subtitle": "이름, 연락처, 문의 내용을 남겨주시면 확인 후 이메일로 답변드리겠습니다.",
@@ -119,9 +104,6 @@
     "timeout_error": "요청 시간이 초과되었습니다. 다시 시도해 주세요."
   },
   "notFound": {
-    "title": "404",
-    "subtitle": "연결할 수 없는 경로",
-    "description": "요청하신 페이지가 이동되었거나, 현재 아키텍처에 존재하지 않는 리소스입니다.",
-    "backHome": "홈으로 돌아가기"
+    "title": "404"
   }
 }

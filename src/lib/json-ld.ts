@@ -1,7 +1,13 @@
 import { SOCIAL_LINK_MAP } from "@/constants";
-import { PUBLIC_PROFILE, getPublicProfile } from "@/data/public-profile";
-import type { Locale } from "@/i18n-config";
+import {
+  PUBLIC_PROFILE,
+  PUBLIC_PROFILE_REVIEWED_AT,
+  getPublicProfile,
+} from "@/data/public-profile";
+import { i18n, type Locale } from "@/i18n-config";
 import { SITE_NAME, SITE_ALTERNATE_NAME } from "@/lib/site-config";
+import type { Post } from "@/types/blog";
+import type { Project } from "@/types/project";
 
 // Escapes `<` to its JSON unicode form so that an inline <script> tag
 // embedding this output cannot be terminated by `</script>` inside the
@@ -15,6 +21,15 @@ export const safeJsonLdStringify = (value: unknown): string => {
 };
 
 const withoutTrailingSlash = (value: string): string => value.replace(/\/+$/, "");
+
+const toAbsoluteUrl = (origin: string, path: string): string =>
+  origin + (path.startsWith("/") ? path : `/${path}`);
+
+const PERSON_SAME_AS: readonly string[] = [
+  SOCIAL_LINK_MAP.github.href,
+  SOCIAL_LINK_MAP.linkedin.href,
+  SOCIAL_LINK_MAP.x.href,
+];
 
 export interface BreadcrumbItem {
   readonly name: string;
@@ -83,11 +98,28 @@ export const buildSitePerson = (baseUrl: string, lang: Locale = "en") => {
       description: profile.description,
       skills: occupationSkills,
     },
-    sameAs: [
-      SOCIAL_LINK_MAP.github.href,
-      SOCIAL_LINK_MAP.linkedin.href,
-      SOCIAL_LINK_MAP.x.href,
-    ],
+    sameAs: [...PERSON_SAME_AS],
+  };
+};
+
+/**
+ * Compact Person node for bylines. It shares the canonical `@id`, so the full
+ * entity published on the home and profile pages stays the single definition.
+ * `alternateName` stays here too: it ties the Korean and English names together
+ * for engines that read one article only.
+ */
+export const buildPersonReference = (baseUrl: string, lang: Locale) => {
+  const normalizedBaseUrl = withoutTrailingSlash(baseUrl);
+  const profile = getPublicProfile(lang);
+
+  return {
+    "@type": "Person",
+    "@id": `${normalizedBaseUrl}/#person`,
+    name: profile.name,
+    alternateName: profile.alternateName,
+    url: `${normalizedBaseUrl}/${lang}/profile`,
+    jobTitle: profile.jobTitle,
+    sameAs: [...PERSON_SAME_AS],
   };
 };
 
@@ -105,6 +137,7 @@ export const buildWebsiteSchema = ({ baseUrl }: WebsiteSchemaOptions) => {
     name: SITE_NAME,
     alternateName: SITE_ALTERNATE_NAME,
     url: normalizedBaseUrl,
+    inLanguage: [...i18n.locales],
     author: { "@id": `${normalizedBaseUrl}/#person` },
     publisher: { "@id": `${normalizedBaseUrl}/#person` },
   };
@@ -148,6 +181,7 @@ export const buildBlogSchema = ({
     isPartOf: { "@id": `${normalizedBaseUrl}/#website` },
     blogPost: posts.map((post) => ({
       "@type": "BlogPosting",
+      "@id": `${blogUrl}/${post.slug}#article`,
       headline: post.title,
       description: post.excerpt,
       datePublished: post.date,
@@ -155,5 +189,105 @@ export const buildBlogSchema = ({
       url: `${blogUrl}/${post.slug}`,
       author: { "@id": `${normalizedBaseUrl}/#person` },
     })),
+  };
+};
+
+// "8 min" → "PT8M". Any other shape is left out rather than guessed.
+const toIsoDuration = (readTime: string): string | undefined => {
+  const minutes = /^([1-9]\d*) min$/.exec(readTime)?.[1];
+  return minutes ? `PT${minutes}M` : undefined;
+};
+
+interface BlogPostingSchemaOptions {
+  readonly baseUrl: string;
+  readonly post: Post;
+}
+
+export const buildBlogPostingSchema = ({
+  baseUrl,
+  post,
+}: BlogPostingSchemaOptions) => {
+  const normalizedBaseUrl = withoutTrailingSlash(baseUrl);
+  const articleUrl = `${normalizedBaseUrl}/${post.lang}/blog/${post.slug}`;
+  const timeRequired = toIsoDuration(post.readTime);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${articleUrl}#article`,
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.date,
+    ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
+    url: articleUrl,
+    inLanguage: post.lang,
+    mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
+    isPartOf: { "@id": `${normalizedBaseUrl}/${post.lang}/blog#blog` },
+    author: buildPersonReference(normalizedBaseUrl, post.lang),
+    publisher: { "@id": `${normalizedBaseUrl}/#person` },
+    ...(post.image ? { image: toAbsoluteUrl(normalizedBaseUrl, post.image) } : {}),
+    articleSection: post.category,
+    ...(post.keywords?.length ? { keywords: post.keywords } : {}),
+    ...(timeRequired ? { timeRequired } : {}),
+  };
+};
+
+interface ProjectSchemaOptions {
+  readonly baseUrl: string;
+  readonly project: Project;
+}
+
+export const buildProjectSchema = ({
+  baseUrl,
+  project,
+}: ProjectSchemaOptions) => {
+  const normalizedBaseUrl = withoutTrailingSlash(baseUrl);
+  const projectUrl = `${normalizedBaseUrl}/${project.lang}/projects/${project.slug}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "@id": `${projectUrl}#project`,
+    name: project.title,
+    description: project.description,
+    url: projectUrl,
+    image: toAbsoluteUrl(normalizedBaseUrl, project.image),
+    inLanguage: project.lang,
+    mainEntityOfPage: projectUrl,
+    ...(project.updatedAt ? { dateModified: project.updatedAt } : {}),
+    creator: buildPersonReference(normalizedBaseUrl, project.lang),
+    isPartOf: { "@id": `${normalizedBaseUrl}/#website` },
+    ...(project.serviceUrl ? { sameAs: [project.serviceUrl] } : {}),
+    ...(project.tags.length > 0 ? { keywords: project.tags.join(", ") } : {}),
+  };
+};
+
+interface ProfilePageSchemaOptions {
+  readonly baseUrl: string;
+  readonly lang: Locale;
+  readonly name: string;
+  readonly description: string;
+}
+
+export const buildProfilePageSchema = ({
+  baseUrl,
+  lang,
+  name,
+  description,
+}: ProfilePageSchemaOptions) => {
+  const normalizedBaseUrl = withoutTrailingSlash(baseUrl);
+  const profileUrl = `${normalizedBaseUrl}/${lang}/profile`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${profileUrl}#profile-page`,
+    url: profileUrl,
+    name,
+    description,
+    inLanguage: lang,
+    dateModified: PUBLIC_PROFILE_REVIEWED_AT,
+    isPartOf: { "@id": `${normalizedBaseUrl}/#website` },
+    mainEntity: buildSitePerson(normalizedBaseUrl, lang),
   };
 };

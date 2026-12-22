@@ -1,8 +1,9 @@
 export const LIQUID_BACKGROUND_INITIAL_DELAY_MS = 6000;
-export const LIQUID_BACKGROUND_RENDER_SCALE = 0.65;
-export const LIQUID_BACKGROUND_TARGET_FPS = 30;
+const LIQUID_BACKGROUND_RENDER_SCALE = 0.65;
+const LIQUID_BACKGROUND_TARGET_FPS = 30;
+const LIQUID_BACKGROUND_MAX_PIXELS = 1_000_000;
 
-export interface LiquidBackgroundCapabilities {
+interface LiquidBackgroundCapabilities {
   readonly prefersReducedMotion: boolean;
   readonly saveData: boolean;
   readonly webglSupported: boolean;
@@ -11,7 +12,7 @@ export interface LiquidBackgroundCapabilities {
   readonly effectiveConnectionType?: string;
 }
 
-export interface CanvasSize {
+interface CanvasSize {
   readonly width: number;
   readonly height: number;
 }
@@ -51,12 +52,19 @@ export const getLiquidBackgroundCanvasSize = (
   renderScale = LIQUID_BACKGROUND_RENDER_SCALE
 ): CanvasSize => {
   const scale = Math.min(1, Math.max(0.25, renderScale));
-  const normalizeDimension = (value: number): number =>
-    Math.max(1, Math.round(Math.max(0, Number.isFinite(value) ? value : 0) * scale));
+  const scaleDimension = (value: number): number =>
+    Math.max(0, Number.isFinite(value) ? value : 0) * scale;
+  const width = scaleDimension(viewportWidth);
+  const height = scaleDimension(viewportHeight);
+  // Shrink both axes by the same factor so large viewports keep their aspect ratio.
+  const pixelBudgetScale = Math.min(
+    1,
+    Math.sqrt(LIQUID_BACKGROUND_MAX_PIXELS / (width * height))
+  );
 
   return {
-    width: normalizeDimension(viewportWidth),
-    height: normalizeDimension(viewportHeight),
+    width: Math.max(1, Math.round(width * pixelBudgetScale)),
+    height: Math.max(1, Math.round(height * pixelBudgetScale)),
   };
 };
 

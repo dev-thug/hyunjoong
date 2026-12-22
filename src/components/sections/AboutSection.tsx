@@ -1,9 +1,7 @@
-import type { getDictionary } from "@/get-dictionary";
-
-type HomeDictionary = Awaited<ReturnType<typeof getDictionary>>;
+import type { Dictionary } from "@/get-dictionary";
 
 interface AboutSectionProps {
-  readonly dict: HomeDictionary;
+  readonly dict: Dictionary;
 }
 
 const AboutSection = ({ dict }: AboutSectionProps) => {

@@ -1,11 +1,9 @@
 import SpotlightText from "@/components/SpotlightText";
 import { BRAND } from "@/constants";
-import type { getDictionary } from "@/get-dictionary";
-
-type HomeDictionary = Awaited<ReturnType<typeof getDictionary>>;
+import type { Dictionary } from "@/get-dictionary";
 
 interface HeroSectionProps {
-  readonly dict: HomeDictionary;
+  readonly dict: Dictionary;
 }
 
 const HeroSection = ({ dict }: HeroSectionProps) => {
@@ -13,7 +11,7 @@ const HeroSection = ({ dict }: HeroSectionProps) => {
     <section className="relative min-h-screen flex flex-col justify-center px-4 md:px-6 overflow-hidden pt-16 md:pt-20">
       <div className="w-full max-w-[1400px] mx-auto relative h-full flex flex-col justify-between pb-8 md:pb-12">
         {/* Top Meta Info - 데스크톱에서만 표시 */}
-        <div className="hidden md:flex justify-between items-start pt-4 opacity-0 mix-blend-difference animate-fade-up delay-1000">
+        <div className="hidden md:flex justify-between items-start pt-4 mix-blend-difference animate-fade-up delay-1000">
           <span className="text-[10px] font-mono uppercase tracking-widest">
             Est. {BRAND.ESTABLISHED_YEAR}
           </span>
@@ -43,7 +41,7 @@ const HeroSection = ({ dict }: HeroSectionProps) => {
         {/* Bottom Narrative Block */}
         <div className="flex flex-col gap-4 md:gap-6 md:grid md:grid-cols-12 items-stretch md:items-end relative z-10">
           {/* Manifesto Text */}
-          <div className="md:col-span-5 glass-panel p-5 md:p-8 rounded-xl md:rounded-2xl bg-noise backdrop-blur-3xl border border-white/5 hover:border-white/10 transition-colors duration-500 animate-fade-up delay-800">
+          <div className="md:col-span-5 glass-panel p-5 md:p-8 rounded-xl md:rounded-2xl bg-noise transition-colors duration-500 animate-fade-up delay-800">
             <h2 className="text-base md:text-lg font-light mb-3 md:mb-4 text-white font-montserrat">
               {dict.hero.role_title}
             </h2>
@@ -55,7 +53,7 @@ const HeroSection = ({ dict }: HeroSectionProps) => {
           {/* Right Side: Status & Scroll */}
           <div className="md:col-span-7 flex flex-col md:flex-row gap-4 md:gap-6 justify-between md:justify-end items-stretch md:items-end animate-fade-up delay-1000">
             {/* Status Pill */}
-            <div className="glass-panel px-4 md:px-6 py-3 md:py-4 rounded-full flex items-center justify-center md:justify-start gap-3 md:gap-4 bg-noise border border-white/5">
+            <div className="glass-panel px-4 md:px-6 py-3 md:py-4 rounded-full flex items-center justify-center md:justify-start gap-3 md:gap-4 bg-noise">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />

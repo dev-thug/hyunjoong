@@ -2,12 +2,12 @@ import type { Locale } from "@/i18n-config";
 
 export const PUBLIC_PROFILE_REVIEWED_AT = "2026-10-09";
 
-export interface PublicProfileSkillGroup {
+interface PublicProfileSkillGroup {
   readonly category: string;
   readonly items: readonly string[];
 }
 
-export interface PublicProfileExperience {
+interface PublicProfileExperience {
   readonly period: string;
   readonly title: string;
   readonly company: string;
@@ -15,7 +15,7 @@ export interface PublicProfileExperience {
   readonly description: string;
 }
 
-export interface LocalizedPublicProfile {
+interface LocalizedPublicProfile {
   readonly name: string;
   readonly alternateName: string;
   readonly jobTitle: string;

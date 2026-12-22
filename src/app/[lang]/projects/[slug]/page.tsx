@@ -1,36 +1,43 @@
 import RelatedContent from "@/components/layout/RelatedContent";
 import { getRelatedPostsForProject } from "@/lib/related-content";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import PrevNextNav from "@/components/layout/PrevNextNav";
+import JsonLd from "@/components/JsonLd";
+import ProjectCover, {
+  getProjectCoverAspectRatio,
+} from "@/components/projects/ProjectCover";
 import Link from "next/link";
-import Image from "next/image";
 import { extractTocItems } from "@/lib/toc";
 import { notFound } from "next/navigation";
 import {
   getProjectBySlug,
   getProjectSourceBySlug,
   getAllProjects,
-  generateProjectParams,
   getAvailableProjectLocales,
 } from "@/lib/projects";
 import { getDictionary } from "@/get-dictionary";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
-import type { Locale } from "@/i18n-config";
 import { buildContentDetailMetadata } from "@/lib/metadata/content-detail";
 import { buildNotFoundMetadata } from "@/lib/metadata/not-found";
 import { loadRequiredContent } from "@/lib/required-content";
-import { getSiteBaseUrl, toAbsoluteSiteUrl } from "@/lib/site-config";
-import { buildSitePerson, safeJsonLdStringify } from "@/lib/json-ld";
+import { requireLocale } from "@/lib/route-locale";
+import { getSiteBaseUrl } from "@/lib/site-config";
+import { buildProjectSchema } from "@/lib/json-ld";
 
 interface ProjectPageProps {
   params: Promise<{ lang: string; slug: string }>;
 }
 
 /**
- * 정적 페이지 생성을 위한 슬러그 목록
+ * 정적 페이지 생성을 위한 슬러그 목록 (상위 [lang] 세그먼트의 로케일별로 호출됨)
  */
-export async function generateStaticParams() {
-  return await generateProjectParams();
+export async function generateStaticParams({
+  params: { lang },
+}: {
+  params: { lang: string };
+}) {
+  return (await getAllProjects(lang)).map(({ slug }) => ({ slug }));
 }
 
 /**
@@ -39,7 +46,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
-  const { slug, lang } = (await params) as { slug: string; lang: Locale };
+  const { slug, lang: routeLang } = await params;
+  const lang = requireLocale(routeLang);
   const [project, availableLocales] = await Promise.all([
     getProjectBySlug(slug, lang),
     getAvailableProjectLocales(slug),
@@ -53,11 +61,10 @@ export async function generateMetadata({
 
   return buildContentDetailMetadata({
     lang,
-    canonicalLang: lang,
     slug,
     section: "projects",
     title: project.title,
-    description: project.description || project.adCopy,
+    description: project.description,
     availableLocales: { ko: hasKo, en: hasEn },
     image: project.image,
   });
@@ -67,7 +74,8 @@ export async function generateMetadata({
  * 프로젝트 상세 페이지
  */
 export default async function ProjectPage({ params }: ProjectPageProps) {
-  const { lang, slug } = (await params) as { lang: Locale; slug: string };
+  const { slug, lang: routeLang } = await params;
+  const lang = requireLocale(routeLang);
   const [project, dict] = await Promise.all([
     getProjectBySlug(slug, lang),
     getDictionary(lang),
@@ -86,24 +94,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   ]);
   const sections = source ? extractTocItems(source).filter((item) => item.level === 2) : [];
 
-  const baseUrl = getSiteBaseUrl();
-  const projectUrl = `${baseUrl}/${lang}/projects/${slug}`;
-  const projectJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: project.title,
-    description: project.description || project.adCopy,
-    url: projectUrl,
-    image: toAbsoluteSiteUrl(project.image),
-    inLanguage: lang,
-    mainEntityOfPage: projectUrl,
-    ...(project.updatedAt ? { dateModified: project.updatedAt } : {}),
-    creator: buildSitePerson(baseUrl, lang),
-    isPartOf: { "@id": `${baseUrl}/#website` },
-    ...(project.serviceUrl ? { sameAs: [project.serviceUrl] } : {}),
-    ...(project.tags.length > 0 ? { keywords: project.tags.join(", ") } : {}),
-  };
-  const projectJsonLdScript = safeJsonLdStringify(projectJsonLd);
+  const projectJsonLd = buildProjectSchema({
+    baseUrl: getSiteBaseUrl(),
+    project,
+  });
 
   // 모든 프로젝트를 가져와서 이전/다음 프로젝트 찾기
   const currentIndex = allProjects.findIndex((p) => p.slug === slug);
@@ -122,12 +116,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: projectJsonLdScript }}
-      />
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl pb-8">
-        <Breadcrumbs lang={lang} items={[{ name: lang === "ko" ? "홈" : "Home", path: "/" + lang }, { name: dict.nav.projects, path: "/" + lang + "/projects" }, { name: project.title, path: "/" + lang + "/projects/" + slug }]} />
+      <JsonLd data={projectJsonLd} />
+      <div className="mx-auto max-w-6xl pb-8">
+        <Breadcrumbs lang={lang} items={[{ name: dict.nav.projects, path: "/" + lang + "/projects" }, { name: project.title, path: "/" + lang + "/projects/" + slug }]} />
 
         <header className="grid items-center gap-8 border-b border-white/10 pb-10 md:gap-12 md:pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="min-w-0">
@@ -159,15 +150,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 </div>
             )}
           </div>
-          <div className="relative  w-full self-start overflow-hidden rounded-xl border border-white/10 bg-zinc-950 lg:self-center" style={{ aspectRatio: project.slug === "genomic-prediction-app" ? "1440 / 804" : "16 / 10" }}>
-            <Image
-              src={project.image}
-              alt={lang === "ko" ? `${project.title} 프로젝트 대표 이미지` : `Cover illustration for ${project.title}`}
-              fill
-              loading="eager"
-              fetchPriority="high"
+          <div className="relative  w-full self-start overflow-hidden rounded-xl border border-white/10 bg-zinc-950 lg:self-center" style={{ aspectRatio: getProjectCoverAspectRatio(project.slug) }}>
+            <ProjectCover
+              project={project}
+              lang={lang}
               sizes="(max-width: 1024px) 100vw, 560px"
-              className={"object-cover " + ""}
+              priority
+              englishAltLabel="Cover illustration"
             />
           </div>
         </header>
@@ -220,49 +209,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         </div>
 
       {/* 네비게이션 */}
-      <nav
-        className="mt-16 pt-8 border-t border-gray-800"
-        aria-label={lang === "ko" ? "프로젝트 탐색" : "Project navigation"}
-      >
-        <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-          {prevProject ? (
-            <Link
-              href={`/${lang}/projects/${prevProject.slug}`}
-              className="group flex-1 p-4 rounded-lg border border-gray-800 hover:border-gray-700 focus-visible:ring-2 focus-visible:ring-white/20 outline-none transition-colors duration-200"
-              aria-label={`${dict.projects.previous}: ${prevProject.title}`}
-            >
-              <span className="text-xs text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                <ArrowLeft size={12} aria-hidden="true" />
-                {dict.projects.previous}
-              </span>
-              <span className="block text-white mt-2 group-hover:text-gray-300 transition-colors duration-200 line-clamp-1">
-                {prevProject.title}
-              </span>
-            </Link>
-          ) : (
-            <div className="flex-1 hidden sm:block" />
-          )}
-
-          {nextProject ? (
-            <Link
-              href={`/${lang}/projects/${nextProject.slug}`}
-              className="group flex-1 p-4 rounded-lg border border-gray-800 hover:border-gray-700 focus-visible:ring-2 focus-visible:ring-white/20 outline-none transition-colors duration-200 text-right"
-              aria-label={`${dict.projects.next}: ${nextProject.title}`}
-            >
-              <span className="text-xs text-gray-400 uppercase tracking-widest flex items-center justify-end gap-2">
-                {dict.projects.next}
-                <ArrowRight size={12} aria-hidden="true" />
-              </span>
-              <span className="block text-white mt-2 group-hover:text-gray-300 transition-colors duration-200 line-clamp-1">
-                {nextProject.title}
-              </span>
-            </Link>
-          ) : (
-            <div className="flex-1 hidden sm:block" />
-          )}
-        </div>
-      </nav>
-      </main>
+      <PrevNextNav
+        ariaLabel={lang === "ko" ? "프로젝트 탐색" : "Project navigation"}
+        previousLabel={dict.projects.previous}
+        nextLabel={dict.projects.next}
+        previous={prevProject && { href: `/${lang}/projects/${prevProject.slug}`, title: prevProject.title }}
+        next={nextProject && { href: `/${lang}/projects/${nextProject.slug}`, title: nextProject.title }}
+      />
+      </div>
     </>
   );
 }

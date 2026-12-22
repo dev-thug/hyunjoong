@@ -1,35 +1,14 @@
+import { inter, montserrat } from "@/app/fonts";
 import GlobalNavigationWrapper from "@/components/layout/GlobalNavigationWrapper";
 import { getPublicProfile } from "@/data/public-profile";
-import { i18n, isSupportedLocale } from "@/i18n-config";
+import { i18n } from "@/i18n-config";
 import { getDictionary } from "@/get-dictionary";
+import { getRouteLocale } from "@/lib/route-locale";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat, Noto_Sans_KR } from "next/font/google";
-import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { SpeedInsights } from "@vercel/speed-insights/next";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: "variable",
-});
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  display: "optional",
-  subsets: ["latin"],
-  weight: "variable",
-});
-
-const notoSansKr = Noto_Sans_KR({
-  variable: "--font-noto-sans-kr",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
-});
 
 export async function generateStaticParams() {
   return i18n.locales.map((locale) => ({ lang: locale }));
@@ -46,10 +25,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
-  const { lang } = await params;
-  if (!isSupportedLocale(lang)) {
-    notFound();
-  }
+  const lang = await getRouteLocale(params);
   const dict = await getDictionary(lang);
   const profile = getPublicProfile(lang);
 
@@ -71,7 +47,6 @@ export async function generateMetadata({
     icons: {
       icon: [
         { url: "/images/favicon-96x96.png", type: "image/png", sizes: "96x96" },
-        { url: "/images/favicon.ico", type: "image/x-icon", sizes: "any" },
       ],
       apple: [
         {
@@ -92,15 +67,12 @@ export default async function LangLayout({
   children: React.ReactNode;
   params: Promise<{ lang: string }>;
 }) {
-  const { lang } = await params;
-  if (!isSupportedLocale(lang)) {
-    notFound();
-  }
+  const lang = await getRouteLocale(params);
 
   return (
     <html lang={lang} className="dark" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${montserrat.variable} ${notoSansKr.variable} antialiased`}
+        className={`${inter.variable} ${montserrat.variable} antialiased`}
       >
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:text-black">
           {lang === "ko" ? "본문으로 바로가기" : "Skip to main content"}

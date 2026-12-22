@@ -26,37 +26,12 @@
     },
     {
       "file": "/images/projects/genomic-ko.webp",
-      "source": "public/images/ko/genomic.png",
+      "source": "Original public/images/ko/genomic.png, removed from public/ as unreferenced; recoverable from git history at commit 4f58aa4",
       "kind": "existing-project-asset"
     },
     {
       "file": "/images/projects/genomic-en.webp",
-      "source": "public/images/en/genomic.png",
-      "kind": "existing-project-asset"
-    },
-    {
-      "file": "/images/projects/mamma-record.webp",
-      "source": "mamma-im/public/preview/record.png",
-      "kind": "existing-project-asset"
-    },
-    {
-      "file": "/images/projects/mamma-chat.webp",
-      "source": "mamma-im/public/preview/chat.png",
-      "kind": "existing-project-asset"
-    },
-    {
-      "file": "/images/projects/mamma-growth.webp",
-      "source": "mamma-im/public/preview/growth.png",
-      "kind": "existing-project-asset"
-    },
-    {
-      "file": "/images/projects/petty-phones-ko.webp",
-      "source": "petty-im/public/assets/app-phones.webp",
-      "kind": "existing-project-asset"
-    },
-    {
-      "file": "/images/projects/petty-phones-en.webp",
-      "source": "petty-im/public/assets/app-phones-en.webp",
+      "source": "Original public/images/en/genomic.png, removed from public/ as unreferenced; recoverable from git history at commit 4f58aa4",
       "kind": "existing-project-asset"
     },
     {

@@ -5,8 +5,10 @@ import { getAllProjects } from "@/lib/projects";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import {
   buildAiDiscoveryDocuments,
+  createAiDiscoveryHandler,
   getAiDiscoveryData,
 } from "@/lib/ai-discovery";
+import { withVercelEnv } from "@/test-utils/with-vercel-env";
 import type { Post } from "@/types/blog";
 import type { Project } from "@/types/project";
 
@@ -103,4 +105,67 @@ test("distinguishes explicit editorial updates from publication dates", () => {
   assert.match(documents.full, /2026-09-10 publication date\. Updated 2026-10-12\./);
   const unchanged = buildAiDiscoveryDocuments({ baseUrl: "https://hyunjoong.kim", posts: [post()], projects: [] });
   assert.doesNotMatch(unchanged.full, /Updated \d{4}/);
+});
+
+test("identifies the person in both scripts and links the same-person profiles", () => {
+  const { summary, full } = buildAiDiscoveryDocuments({
+    baseUrl: "https://hyunjoong.kim",
+    posts: [],
+    projects: [],
+  });
+
+  assert.deepEqual(summary.split("\n").slice(0, 3), [
+    "# Hyunjoong Kim (김현중)",
+    "",
+    "> The Korean-English engineering website of Hyunjoong Kim, a software engineer and founder of Specify. He independently operates Specify, Mamma, and Petty, connecting product planning, design, development, marketing, and sales. Project stories and articles document his first-hand engineering work.",
+  ]);
+  assert.ok(
+    summary.includes(
+      "\nOfficial profiles: [GitHub](https://github.com/dev-thug), [LinkedIn](https://www.linkedin.com/in/dev-thug/), [X](https://x.com/de0978).\n"
+    )
+  );
+  assert.deepEqual(full.split("\n").slice(0, 3), [
+    "# Hyunjoong Kim — Complete Public-Page Index",
+    "",
+    "> A complete index of the public profile, project, and published article pages of Hyunjoong Kim (김현중), in Korean and English.",
+  ]);
+});
+
+test("lists posts in the order the content loader provides", () => {
+  const { full } = buildAiDiscoveryDocuments({
+    baseUrl: "https://hyunjoong.kim",
+    posts: [
+      post({ slug: "newest", date: "2026-09-12" }),
+      post({ slug: "older", date: "2026-09-10" }),
+    ],
+    projects: [],
+  });
+
+  assert.ok(full.indexOf("/en/blog/newest") < full.indexOf("/en/blog/older"));
+});
+
+test("serves exactly the requested document as UTF-8 plain text", async () => {
+  await withVercelEnv("production", async () => {
+    const documents = buildAiDiscoveryDocuments(await getAiDiscoveryData());
+
+    for (const kind of ["summary", "full"] as const) {
+      const response = await createAiDiscoveryHandler(kind)();
+
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+      assert.equal(await response.text(), documents[kind]);
+    }
+  });
+});
+
+test("serves an empty body with the same headers outside production", async () => {
+  await withVercelEnv("preview", async () => {
+    for (const kind of ["summary", "full"] as const) {
+      const response = await createAiDiscoveryHandler(kind)();
+
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+      assert.equal(await response.text(), "");
+    }
+  });
 });

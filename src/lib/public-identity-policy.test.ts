@@ -5,6 +5,7 @@ import test from "node:test";
 import { BRAND } from "@/constants";
 import { getPublicProfile } from "@/data/public-profile";
 import { buildSitePerson } from "./json-ld";
+import { getDeveloperSearchMetadata } from "./metadata/developer-search";
 
 type Dictionary = {
   readonly hero: Record<string, string>;
@@ -18,23 +19,29 @@ const readDictionary = (locale: "ko" | "en"): Dictionary =>
     readFileSync(resolve(process.cwd(), `src/dictionaries/${locale}.json`), "utf8"),
   ) as Dictionary;
 
-const publicIdentityText = (dictionary: Dictionary): string[] => [
-  dictionary.hero.role_title,
-  dictionary.hero.role_description,
-  dictionary.hero.architecture,
-  dictionary.hero.meta_title,
-  dictionary.hero.meta_description,
-  dictionary.hero.open_for_ventures,
-  dictionary.about.description,
-  dictionary.about.focus_value,
-  dictionary.projects.meta_description,
-  dictionary.profile.meta_title,
-  dictionary.profile.meta_description,
-  dictionary.profile.intro_para_1,
-  dictionary.profile.intro_para_2,
-  dictionary.profile.current_focus_cta,
-  dictionary.profile.job_title,
-].filter((value): value is string => typeof value === "string");
+// Page metadata lives in the search metadata policy and profile copy in the
+// public profile; the dictionaries only hold the remaining UI strings.
+const publicIdentityText = (locale: "ko" | "en"): string[] => {
+  const dictionary = readDictionary(locale);
+  const profile = getPublicProfile(locale);
+  const pageMetadata = (["home", "profile", "projects", "blog", "contact"] as const)
+    .map((surface) => getDeveloperSearchMetadata(locale, surface))
+    .flatMap(({ title, description }) => [title, description]);
+
+  return [
+    dictionary.hero.role_title,
+    dictionary.hero.role_description,
+    dictionary.hero.architecture,
+    dictionary.hero.open_for_ventures,
+    dictionary.about.description,
+    dictionary.about.focus_value,
+    dictionary.projects.page_subtitle,
+    ...pageMetadata,
+    ...profile.introParagraphs,
+    dictionary.profile.current_focus_cta,
+    profile.jobTitle,
+  ].filter((value): value is string => typeof value === "string");
+};
 
 const assertNoProductBranding = (value: string): void => {
   assert.doesNotMatch(value, /Specify\.app|제품 빌더|AI 제품 빌더|product builder/i);
@@ -68,16 +75,19 @@ test("presents Hyunjoong as a software engineer rather than a Specify.app produc
 
 test("keeps public hero, about, project-index, and profile copy independent of Specify.app", () => {
   for (const locale of ["ko", "en"] as const) {
-    const dictionary = readDictionary(locale);
-    for (const copy of publicIdentityText(dictionary)) {
+    for (const copy of publicIdentityText(locale)) {
       assertNoProductBranding(copy);
     }
   }
 
-  const ko = readDictionary("ko");
-  const en = readDictionary("en");
-  assert.equal(ko.hero.meta_title, "김현중 | 소프트웨어 엔지니어");
-  assert.equal(en.hero.meta_title, "Hyunjoong Kim | Software Engineer");
+  assert.equal(
+    getDeveloperSearchMetadata("ko", "home").title,
+    "김현중 | 소프트웨어 엔지니어",
+  );
+  assert.equal(
+    getDeveloperSearchMetadata("en", "home").title,
+    "Hyunjoong Kim | Software Engineer",
+  );
 });
 
 test("makes the authored leverage philosophy concrete in bilingual profile copy", () => {
@@ -97,11 +107,11 @@ test("makes the authored leverage philosophy concrete in bilingual profile copy"
     "I build products and systems that make day-to-day work easier for customers and teams.",
   );
   assert.equal(
-    enDictionary.hero.meta_description,
+    getDeveloperSearchMetadata("en", "home").description,
     "Hyunjoong Kim is a software engineer and founder of Specify. He independently operates Specify, Mamma, and Petty, and writes about building software products.",
   );
   assert.equal(
-    koDictionary.hero.meta_description,
+    getDeveloperSearchMetadata("ko", "home").description,
     "소프트웨어 엔지니어이자 Specify 창업자인 김현중이 Specify·맘마·페티를 1인으로 운영하며 제품과 소프트웨어 개발 경험을 기록합니다.",
   );
   assert.equal(koDictionary.profile.intro_heading_prefix, "더 큰 일을 가능하게 하는 ");
@@ -110,22 +120,6 @@ test("makes the authored leverage philosophy concrete in bilingual profile copy"
   assert.equal(enDictionary.profile.intro_heading_prefix, "Software that creates ");
   assert.equal(enDictionary.profile.intro_heading_emphasis, "leverage");
   assert.equal(enDictionary.profile.intro_heading_suffix, ".");
-  assert.equal(
-    koDictionary.profile.intro_para_1,
-    "웹과 클라우드 환경에서 제품과 시스템을 만듭니다.",
-  );
-  assert.equal(
-    koDictionary.profile.intro_para_2,
-    "고객이 제품을 막힘없이 쓰고, 팀이 중요한 일에 더 많은 시간을 쓸 수 있다면 소프트웨어는 레버리지가 됩니다.",
-  );
-  assert.equal(
-    enDictionary.profile.intro_para_1,
-    "I build products and systems for the web and cloud.",
-  );
-  assert.equal(
-    enDictionary.profile.intro_para_2,
-    "Software becomes leverage when customers can use a product without getting stuck and teams have more time for important work.",
-  );
   assert.deepEqual(koProfile.introParagraphs, [
     "웹과 클라우드 환경에서 제품과 시스템을 만듭니다.",
     "고객이 제품을 막힘없이 쓰고, 팀이 중요한 일에 더 많은 시간을 쓸 수 있다면 소프트웨어는 레버리지가 됩니다.",
@@ -144,14 +138,6 @@ test("makes the authored leverage philosophy concrete in bilingual profile copy"
   );
   assert.equal(koDictionary.about.focus_value, "고객 / 팀");
   assert.equal(enDictionary.about.focus_value, "Customers / Teams");
-  assert.equal(
-    koDictionary.profile.meta_description,
-    "고객과 팀을 위한 제품과 시스템을 만드는 소프트웨어 엔지니어 김현중의 프로필.",
-  );
-  assert.equal(
-    enDictionary.profile.meta_description,
-    "Profile of Hyunjoong Kim, a software engineer building products and systems for customers and teams.",
-  );
   assert.equal(
     koProfile.description,
     "고객과 팀을 위한 제품과 시스템을 만드는 소프트웨어 엔지니어.",
@@ -175,12 +161,12 @@ test("makes the authored leverage philosophy concrete in bilingual profile copy"
   for (const copy of [
     koDictionary.hero.role_description,
     koDictionary.about.description,
-    koDictionary.profile.intro_para_2,
+    koProfile.introParagraphs[1],
     koProfile.description,
     koProfile.currentFocus.description,
     enDictionary.hero.role_description,
     enDictionary.about.description,
-    enDictionary.profile.intro_para_2,
+    enProfile.introParagraphs[1],
     enProfile.description,
     enProfile.currentFocus.description,
   ]) {

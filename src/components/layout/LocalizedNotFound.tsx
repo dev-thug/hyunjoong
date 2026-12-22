@@ -60,7 +60,7 @@ const LocalizedNotFound = ({ locale }: LocalizedNotFoundProps) => {
             <h2 className="text-3xl md:text-5xl font-bold font-montserrat tracking-tight mb-6 uppercase">
               {copy.subtitle}
             </h2>
-            <p className="text-gray-400 font-inter text-lg md:text-xl leading-relaxed max-w-md mx-auto">
+            <p className="text-gray-400 text-lg md:text-xl leading-relaxed max-w-md mx-auto">
               {copy.description}
             </p>
           </div>
@@ -82,7 +82,7 @@ const LocalizedNotFound = ({ locale }: LocalizedNotFoundProps) => {
         </div>
       </div>
 
-      <div className="absolute bottom-12 left-0 w-full text-center z-10 opacity-20 animate-fade-up delay-600">
+      <div className="absolute bottom-12 left-0 w-full text-center z-10 animate-fade-up delay-600">
         <p className="text-[10px] font-mono tracking-[0.5em] uppercase">
           {`${BRAND.NAME} // ${BRAND.LOCATION}`}
         </p>

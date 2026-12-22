@@ -1,30 +1,10 @@
 import "./globals.css";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { Inter, Montserrat, Noto_Sans_KR } from "next/font/google";
+import { inter, montserrat } from "@/app/fonts";
 import LocalizedNotFound from "@/components/layout/LocalizedNotFound";
 import { buildNotFoundMetadata } from "@/lib/metadata/not-found";
 import { getRequestLocale } from "@/lib/request-locale";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const notoSansKr = Noto_Sans_KR({
-  variable: "--font-noto-sans-kr",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
-});
 
 const getNotFoundLocale = async () => getRequestLocale(await headers());
 
@@ -51,7 +31,7 @@ export default async function GlobalNotFound() {
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${montserrat.variable} ${notoSansKr.variable}`}
+      className={`${inter.variable} ${montserrat.variable}`}
     >
       <body>
         <LocalizedNotFound locale={locale} />

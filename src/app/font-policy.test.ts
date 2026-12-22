@@ -3,18 +3,24 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
-const layoutPath = path.join(process.cwd(), "src/app/[lang]/layout.tsx");
-const globalsPath = path.join(process.cwd(), "src/app/globals.css");
+const read = (file: string): string =>
+  readFileSync(path.join(process.cwd(), file), "utf8");
 
-test("keeps a non-preloaded Korean webfont for glyph coverage without competing for the initial LCP", () => {
-  const layout = readFileSync(layoutPath, "utf8");
-  const globals = readFileSync(globalsPath, "utf8");
+test("leaves Korean text to system fonts instead of a render-blocking webfont", () => {
+  const globals = read("src/app/globals.css");
 
-  assert.match(layout, /Noto_Sans_KR/);
-  assert.match(layout, /preload:\s*false/);
-  assert.match(layout, /weight:\s*\["400"\]/);
-  assert.match(
-    globals,
-    /\.font-montserrat\s*\{[\s\S]*?var\(--font-noto-sans-kr\)/
-  );
+  // Its unicode-range rules alone are about 80 KB of CSS on every page.
+  assert.doesNotMatch(read("src/app/fonts.ts"), /_KR\b/);
+  for (const [, stack] of globals.matchAll(/(?:font-family|--font-sans|--font-mono):([^;]+);/g)) {
+    assert.match(stack, /var\(--font-korean-system\)/);
+  }
+});
+
+test("declares fonts once for both root documents", () => {
+  for (const file of ["src/app/[lang]/layout.tsx", "src/app/global-not-found.tsx"]) {
+    const rootDocument = read(file);
+
+    assert.match(rootDocument, /from "@\/app\/fonts"/);
+    assert.doesNotMatch(rootDocument, /next\/font/);
+  }
 });

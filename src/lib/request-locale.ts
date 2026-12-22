@@ -1,6 +1,6 @@
 import { i18n, isSupportedLocale, type Locale } from "@/i18n-config";
 
-export interface HeaderLookup {
+interface HeaderLookup {
   get(name: string): string | null;
 }
 
