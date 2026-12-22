@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 /**
  * Lets a test import route modules and call them. Import this file first.
  *
- * Next provides `server-only` and compiles MDX during a build; outside one
- * neither resolves. Both become an empty component here, so a page renders
- * everything except the article body.
+ * Next provides `server-only` and `next/font`, and compiles MDX and CSS, during
+ * a build; outside one none of them load. All become an inert stand-in here, so
+ * a page renders everything except the article body.
  */
 const url = pathToFileURL(
   path.join(process.cwd(), "src/test-utils/empty-module.ts")
@@ -19,7 +19,7 @@ Object.assign(process.env, { NODE_ENV: "test" });
 
 registerHooks({
   resolve: (specifier, context, nextResolve) =>
-    specifier === "server-only" || specifier.endsWith(".mdx")
+    /^(?:server-only|next\/font\/google)$|\.(?:mdx|css)$/.test(specifier)
       ? { url, format: "module", shortCircuit: true }
       : nextResolve(specifier, context),
 });

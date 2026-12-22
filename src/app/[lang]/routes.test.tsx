@@ -18,6 +18,7 @@ import * as post from "./blog/[slug]/page";
 import * as archive from "./blog/page/[page]/page";
 import * as search from "./blog/search/page";
 import ContactPage, * as contact from "./contact/page";
+import LocaleLayout from "./layout";
 import * as home from "./page";
 import ProfileLayout from "./profile/layout";
 import * as profile from "./profile/page";
@@ -237,6 +238,16 @@ test("each locale prerenders its own posts and projects", async () => {
       (await getAllProjects(lang)).map(({ slug }) => ({ slug }))
     );
   }
+});
+
+test("the document declares the language of its locale", async () => {
+  for (const lang of i18n.locales) {
+    const document = await LocaleLayout({ children: null, params: params({ lang }) });
+
+    assert.equal(document.type, "html");
+    assert.equal(document.props.lang, lang);
+  }
+  assert.equal(await outcome(LocaleLayout({ children: null, params: params({ lang: "fr" }) })), "404");
 });
 
 test("every home section is inside the one main landmark of the initial HTML", async () => {
