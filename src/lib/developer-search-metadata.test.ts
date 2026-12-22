@@ -111,14 +111,19 @@ test("keeps portfolio language out of page titles and current search description
   }
 });
 
-test("keeps localized hero metadata aligned with the search metadata policy", () => {
+test("keeps page metadata in the search metadata policy instead of a second dictionary copy", () => {
   for (const lang of ["ko", "en"] as const) {
     const dictionary = JSON.parse(
       readFileSync(resolve(process.cwd(), `src/dictionaries/${lang}.json`), "utf8")
-    ) as { hero: { meta_title: string; meta_description: string } };
-    const home = getDeveloperSearchMetadata(lang, "home");
+    ) as Record<string, Record<string, unknown>>;
 
-    assert.equal(dictionary.hero.meta_title, home.title);
-    assert.equal(dictionary.hero.meta_description, home.description);
+    for (const [section, entries] of Object.entries(dictionary)) {
+      for (const key of ["meta_title", "meta_description"]) {
+        assert.ok(
+          !(key in entries),
+          `${lang}.${section}.${key} would drift from getDeveloperSearchMetadata`
+        );
+      }
+    }
   }
 });

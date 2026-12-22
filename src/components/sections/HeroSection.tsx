@@ -1,11 +1,9 @@
 import SpotlightText from "@/components/SpotlightText";
 import { BRAND } from "@/constants";
-import type { getDictionary } from "@/get-dictionary";
-
-type HomeDictionary = Awaited<ReturnType<typeof getDictionary>>;
+import type { Dictionary } from "@/get-dictionary";
 
 interface HeroSectionProps {
-  readonly dict: HomeDictionary;
+  readonly dict: Dictionary;
 }
 
 const HeroSection = ({ dict }: HeroSectionProps) => {

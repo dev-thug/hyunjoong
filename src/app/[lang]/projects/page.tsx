@@ -1,13 +1,15 @@
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import Link from "@/components/IntentLink";
-import Image from "next/image";
+import ProjectCover, {
+  getProjectCoverAspectRatio,
+} from "@/components/projects/ProjectCover";
 import { getAllProjects } from "@/lib/projects";
 import { getDictionary } from "@/get-dictionary";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import type { Locale } from "@/i18n-config";
 import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import { buildLocalizedPageMetadata } from "@/lib/metadata/localized-page";
+import { getRouteLocale } from "@/lib/route-locale";
 
 /**
  * 프로젝트 목록 페이지 메타데이터 (다국어)
@@ -17,7 +19,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
-  const { lang } = (await params) as { lang: Locale };
+  const lang = await getRouteLocale(params);
   const searchMetadata = getDeveloperSearchMetadata(lang, "projects");
   return buildLocalizedPageMetadata({
     lang,
@@ -37,14 +39,14 @@ export default async function ProjectsPage({
 }: {
   params: Promise<{ lang: string }>;
 }) {
-  const { lang } = (await params) as { lang: Locale };
+  const lang = await getRouteLocale(params);
   const [projects, dict] = await Promise.all([
     getAllProjects(lang),
     getDictionary(lang),
   ]);
 
   return (
-    <main id="main-content" tabIndex={-1}>
+    <div>
       <Breadcrumbs lang={lang} items={[{ name: dict.nav.projects, path: "/" + lang + "/projects" }]} />
       {/* 헤더 */}
       <div className="mb-12 md:mb-16 pt-6 md:pt-8">
@@ -66,15 +68,13 @@ export default async function ProjectsPage({
           >
             <div className="flex flex-col md:flex-row gap-8">
               {/* 이미지 */}
-              <div className="w-full md:w-1/3 self-start  rounded-lg overflow-hidden bg-gray-900 relative" style={{ aspectRatio: project.slug === "genomic-prediction-app" ? "1440 / 804" : "16 / 10" }}>
-                <Image
-                  src={project.image}
-                  alt={lang === "ko" ? `${project.title} 프로젝트 대표 이미지` : `Showcase image for ${project.title}`}
-                  fill
+              <div className="w-full md:w-1/3 self-start  rounded-lg overflow-hidden bg-gray-900 relative" style={{ aspectRatio: getProjectCoverAspectRatio(project.slug) }}>
+                <ProjectCover
+                  project={project}
+                  lang={lang}
                   sizes="(max-width: 767px) calc(100vw - 4rem), (max-width: 1399px) calc(33.333vw - 32px), 420px"
-                  loading={idx === 0 ? "eager" : "lazy"}
-                  fetchPriority={idx === 0 ? "high" : undefined}
-                  className={"object-cover " + " md:grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0 transition-all duration-500"}
+                  priority={idx === 0}
+                  className="md:grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0 transition-all duration-500"
                 />
               </div>
 
@@ -125,6 +125,6 @@ export default async function ProjectsPage({
           </Link>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

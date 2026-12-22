@@ -141,13 +141,6 @@ export const getAllProjects = async (lang?: string): Promise<Project[]> => {
   );
 };
 
-/**
- * generateStaticParams용 파라미터 목록
- */
-export const generateProjectParams = async (): Promise<
-  { slug: string; lang: string }[]
-> => (await loadProjects()).map(({ slug, lang }) => ({ slug, lang }));
-
 export const getAvailableProjectLocales = async (
   slug: string
 ): Promise<string[]> =>

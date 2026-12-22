@@ -1,16 +1,36 @@
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
 import { Mail, Github, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { getContactHref, SOCIAL_LINK_MAP } from "@/constants";
+import type { ReactNode } from "react";
+import { getContactHref, SOCIAL_LINKS } from "@/constants";
 import { getPublicProfile } from "@/data/public-profile";
 import { getDictionary } from "@/get-dictionary";
 import type { Metadata } from "next";
-import type { Locale } from "@/i18n-config";
 import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import { buildLocalizedPageMetadata } from "@/lib/metadata/localized-page";
+import { getRouteLocale } from "@/lib/route-locale";
 import { getSiteBaseUrl } from "@/lib/site-config";
-import { buildSitePerson, safeJsonLdStringify } from "@/lib/json-ld";
+import { buildProfilePageSchema } from "@/lib/json-ld";
+
+// Same order as SOCIAL_LINKS.
+const SOCIAL_ICONS = [Github, Linkedin, Twitter] as const;
+
+const SectionEyebrow = ({
+  as: Tag = "span",
+  spacing,
+  children,
+}: {
+  as?: "span" | "h2";
+  spacing: string;
+  children: ReactNode;
+}) => (
+  <Tag className={`text-[10px] font-mono text-gray-400 tracking-[0.2em] uppercase ${spacing} flex items-center gap-3`}>
+    <span className="w-6 md:w-8 h-[1px] bg-gray-700" />
+    {children}
+  </Tag>
+);
 
 /**
  * 프로필 페이지 메타데이터 (다국어)
@@ -20,7 +40,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
-  const { lang } = (await params) as { lang: Locale };
+  const lang = await getRouteLocale(params);
   const searchMetadata = getDeveloperSearchMetadata(lang, "profile");
   return buildLocalizedPageMetadata({
     lang,
@@ -41,40 +61,22 @@ export default async function ProfilePage({
 }: {
   params: Promise<{ lang: string }>;
 }) {
-  const { lang } = (await params) as { lang: Locale };
+  const lang = await getRouteLocale(params);
   const dict = await getDictionary(lang);
   const profile = getPublicProfile(lang);
   const searchMetadata = getDeveloperSearchMetadata(lang, "profile");
-  const baseUrl = getSiteBaseUrl();
-  const personJsonLd = {
-    "@context": "https://schema.org",
-    ...buildSitePerson(baseUrl, lang),
-  };
-  const profilePageJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    "@id": `${baseUrl}/${lang}/profile#profile-page`,
-    url: `${baseUrl}/${lang}/profile`,
-    name: searchMetadata.title,
-    description: searchMetadata.description,
-    inLanguage: lang,
-    mainEntity: { "@id": `${baseUrl}/#person` },
-    isPartOf: { "@id": `${baseUrl}/#website` },
-  };
-  const personJsonLdScript = safeJsonLdStringify(personJsonLd);
-  const profilePageJsonLdScript = safeJsonLdStringify(profilePageJsonLd);
 
   const { skills, experiences } = profile;
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: personJsonLdScript }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: profilePageJsonLdScript }}
+      <JsonLd
+        data={buildProfilePageSchema({
+          baseUrl: getSiteBaseUrl(),
+          lang,
+          name: searchMetadata.title,
+          description: searchMetadata.description,
+        })}
       />
       <div>
         <Breadcrumbs lang={lang} items={[{ name: lang === "ko" ? "프로필" : "Profile", path: "/" + lang + "/profile" }]} />
@@ -107,10 +109,9 @@ export default async function ProfilePage({
             </figure>
 
             <div>
-              <span className="text-[10px] font-mono text-gray-400 tracking-[0.2em] uppercase mb-4 md:mb-6 flex items-center gap-3">
-                <span className="w-6 md:w-8 h-[1px] bg-gray-700" />
+              <SectionEyebrow spacing="mb-4 md:mb-6">
                 {dict.profile.about_heading}
-              </span>
+              </SectionEyebrow>
               <h2
                 id="profile-about-heading"
                 className="text-2xl md:text-4xl lg:text-5xl font-light font-montserrat leading-tight text-white mb-6"
@@ -133,11 +134,10 @@ export default async function ProfilePage({
 
         {/* 현재 집중 */}
         <section className="mb-16 md:mb-24" aria-labelledby="current-focus-heading">
-          <span className="text-[10px] font-mono text-gray-400 tracking-[0.2em] uppercase mb-6 flex items-center gap-3">
-            <span className="w-6 md:w-8 h-[1px] bg-gray-700" />
+          <SectionEyebrow spacing="mb-6">
             {dict.profile.current_focus_heading}
-          </span>
-          <div className="glass-panel rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
+          </SectionEyebrow>
+          <div className="glass-panel rounded-2xl border p-6 md:p-8">
             <h2
               id="current-focus-heading"
               className="text-2xl md:text-3xl font-light text-white mb-4"
@@ -160,16 +160,15 @@ export default async function ProfilePage({
 
         {/* 스킬 섹션 */}
         <section className="mb-16 md:mb-24">
-          <h2 className="text-[10px] font-mono text-gray-400 tracking-[0.2em] uppercase mb-8 md:mb-12 flex items-center gap-3">
-            <span className="w-6 md:w-8 h-[1px] bg-gray-700" />
+          <SectionEyebrow as="h2" spacing="mb-8 md:mb-12">
             {dict.profile.tech_stack_heading}
-          </h2>
+          </SectionEyebrow>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
             {skills.map((skill) => (
               <div
                 key={skill.category}
-                className="glass-panel p-5 md:p-6 rounded-xl bg-noise border border-white/5 hover:border-white/10 transition-colors"
+                className="glass-panel p-5 md:p-6 rounded-xl bg-noise border transition-colors"
               >
                 <h3 className="text-xs md:text-sm font-mono text-white uppercase tracking-wider mb-4">
                   {skill.category}
@@ -191,10 +190,9 @@ export default async function ProfilePage({
 
         {/* 경력 섹션 */}
         <section className="mb-16 md:mb-24">
-          <h2 className="text-[10px] font-mono text-gray-400 tracking-[0.2em] uppercase mb-8 md:mb-12 flex items-center gap-3">
-            <span className="w-6 md:w-8 h-[1px] bg-gray-700" />
+          <SectionEyebrow as="h2" spacing="mb-8 md:mb-12">
             {dict.profile.experience_heading}
-          </h2>
+          </SectionEyebrow>
 
           <div className="space-y-6 md:space-y-8">
             {experiences.map((exp) => (
@@ -250,33 +248,21 @@ export default async function ProfilePage({
               </Link>
 
               <div className="flex gap-3">
-                <a
-                  href={SOCIAL_LINK_MAP.github.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all"
-                  aria-label={SOCIAL_LINK_MAP.github.ariaLabel}
-                >
-                  <Github size={18} />
-                </a>
-                <a
-                  href={SOCIAL_LINK_MAP.linkedin.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all"
-                  aria-label={SOCIAL_LINK_MAP.linkedin.ariaLabel}
-                >
-                  <Linkedin size={18} />
-                </a>
-                <a
-                  href={SOCIAL_LINK_MAP.x.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all"
-                  aria-label={SOCIAL_LINK_MAP.x.ariaLabel}
-                >
-                  <Twitter size={18} />
-                </a>
+                {SOCIAL_LINKS.map((link, i) => {
+                  const Icon = SOCIAL_ICONS[i];
+                  return (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-white/20 transition-all"
+                      aria-label={link.ariaLabel}
+                    >
+                      <Icon size={18} />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>

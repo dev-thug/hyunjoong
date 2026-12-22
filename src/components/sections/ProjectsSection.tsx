@@ -1,12 +1,11 @@
 import ProjectCard from "@/components/ProjectCard";
 import { getAllProjects } from "@/lib/projects";
-import type { getDictionary } from "@/get-dictionary";
-
-type HomeDictionary = Awaited<ReturnType<typeof getDictionary>>;
+import type { Dictionary } from "@/get-dictionary";
+import type { Locale } from "@/i18n-config";
 
 interface ProjectsSectionProps {
-  readonly dict: HomeDictionary;
-  readonly lang: string;
+  readonly dict: Dictionary;
+  readonly lang: Locale;
 }
 
 const ProjectsSection = async ({ dict, lang }: ProjectsSectionProps) => {

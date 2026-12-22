@@ -34,7 +34,7 @@ test("continues to exclude Next internals, API routes, and static files", () => 
 
 test("serves WebP project covers and app previews without locale redirects", () => {
   assert.equal(matchesLocaleProxy("/images/projects/specify-ko.webp"), false);
-  assert.equal(matchesLocaleProxy("/images/projects/mamma-chat.webp"), false);
+  assert.equal(matchesLocaleProxy("/images/projects/mamma-cover.webp"), false);
   assert.equal(matchesLocaleProxy("/images/projects/petty-en.webp"), false);
 });
 

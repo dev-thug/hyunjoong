@@ -1,11 +1,11 @@
 import { inter, montserrat, notoSansKr } from "@/app/fonts";
 import GlobalNavigationWrapper from "@/components/layout/GlobalNavigationWrapper";
 import { getPublicProfile } from "@/data/public-profile";
-import { i18n, isSupportedLocale } from "@/i18n-config";
+import { i18n } from "@/i18n-config";
 import { getDictionary } from "@/get-dictionary";
+import { getRouteLocale } from "@/lib/route-locale";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import type { Metadata, Viewport } from "next";
-import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -25,10 +25,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
-  const { lang } = await params;
-  if (!isSupportedLocale(lang)) {
-    notFound();
-  }
+  const lang = await getRouteLocale(params);
   const dict = await getDictionary(lang);
   const profile = getPublicProfile(lang);
 
@@ -70,10 +67,7 @@ export default async function LangLayout({
   children: React.ReactNode;
   params: Promise<{ lang: string }>;
 }) {
-  const { lang } = await params;
-  if (!isSupportedLocale(lang)) {
-    notFound();
-  }
+  const lang = await getRouteLocale(params);
 
   return (
     <html lang={lang} className="dark" suppressHydrationWarning>

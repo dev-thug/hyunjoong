@@ -1,5 +1,5 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
 import HomeLayoutWrapper from "@/components/layout/HomeLayoutWrapper";
 import HeroSection from "@/components/sections/HeroSection";
 import AboutSection from "@/components/sections/AboutSection";
@@ -7,7 +7,6 @@ import ProjectsSection from "@/components/sections/ProjectsSection";
 import BlogSection from "@/components/sections/BlogSection";
 import { SOCIAL_LINK_MAP } from "@/constants";
 import { getPublicProfile } from "@/data/public-profile";
-import { isSupportedLocale, type Locale } from "@/i18n-config";
 import { getDictionary } from "@/get-dictionary";
 import {
   DEFAULT_OG_IMAGE,
@@ -16,22 +15,19 @@ import {
 } from "@/lib/site-config";
 import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import {
-  buildSitePerson,
-  buildWebsiteSchema,
-  safeJsonLdStringify,
-} from "@/lib/json-ld";
+  INDEXABLE_ROBOTS,
+  OPEN_GRAPH_LOCALE,
+  buildHreflangLanguages,
+} from "@/lib/metadata/shared";
+import { buildSitePerson, buildWebsiteSchema } from "@/lib/json-ld";
+import { getRouteLocale } from "@/lib/route-locale";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
-  const { lang } = await params;
-
-  if (!isSupportedLocale(lang)) {
-    return {};
-  }
-
+  const lang = await getRouteLocale(params);
   const searchMetadata = getDeveloperSearchMetadata(lang, "home");
   const profile = getPublicProfile(lang);
   const baseUrl = getSiteBaseUrl();
@@ -40,13 +36,10 @@ export async function generateMetadata({
     title: { absolute: searchMetadata.title },
     description: searchMetadata.description,
     keywords: [...searchMetadata.keywords],
+    robots: INDEXABLE_ROBOTS,
     alternates: {
       canonical: `${baseUrl}/${lang}`,
-      languages: {
-        ko: `${baseUrl}/ko`,
-        en: `${baseUrl}/en`,
-        "x-default": `${baseUrl}/ko`,
-      },
+      languages: buildHreflangLanguages(baseUrl, ""),
     },
     openGraph: {
       type: "website",
@@ -54,8 +47,8 @@ export async function generateMetadata({
       title: searchMetadata.title,
       description: searchMetadata.description,
       url: `${baseUrl}/${lang}`,
-      locale: lang === "ko" ? "ko_KR" : "en_US",
-      alternateLocale: lang === "ko" ? ["en_US"] : ["ko_KR"],
+      locale: OPEN_GRAPH_LOCALE[lang],
+      alternateLocale: [OPEN_GRAPH_LOCALE[lang === "ko" ? "en" : "ko"]],
       images: [
         {
           url: DEFAULT_OG_IMAGE,
@@ -84,45 +77,28 @@ export default async function Home({
 }: {
   params: Promise<{ lang: string }>;
 }) {
-  const { lang } = (await params) as { lang: Locale };
+  const lang = await getRouteLocale(params);
   const dict = await getDictionary(lang);
 
   const baseUrl = getSiteBaseUrl();
 
-  const personSchema = {
-    "@context": "https://schema.org",
-    ...buildSitePerson(baseUrl, lang),
-  };
-
-  const websiteSchema = buildWebsiteSchema({ baseUrl });
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(personSchema) }}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          ...buildSitePerson(baseUrl, lang),
+        }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(websiteSchema) }}
-      />
+      <JsonLd data={buildWebsiteSchema({ baseUrl })} />
       <HomeLayoutWrapper lang={lang}>
         {/* LCP 요소: 즉시 렌더링 */}
         <HeroSection dict={dict} />
 
         <AboutSection dict={dict} />
 
-        {/* 서버 컴포넌트 스트리밍: 파일 I/O 중에도 상단 콘텐츠가 먼저 노출됩니다. */}
-        <Suspense
-          fallback={<div className="h-96 w-full animate-pulse bg-white/5" />}
-        >
-          <ProjectsSection dict={dict} lang={lang} />
-        </Suspense>
-        <Suspense
-          fallback={<div className="h-96 w-full animate-pulse bg-white/5" />}
-        >
-          <BlogSection lang={lang} />
-        </Suspense>
+        <ProjectsSection dict={dict} lang={lang} />
+        <BlogSection lang={lang} />
       </HomeLayoutWrapper>
     </>
   );

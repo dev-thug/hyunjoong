@@ -35,11 +35,6 @@
       "kind": "existing-project-asset"
     },
     {
-      "file": "/images/projects/mamma-chat.webp",
-      "source": "mamma-im/public/preview/chat.png",
-      "kind": "existing-project-asset"
-    },
-    {
       "file": "/images/projects/screens/specify-editor.webp",
       "source": "https://specify.app",
       "kind": "live-app-screenshot",
