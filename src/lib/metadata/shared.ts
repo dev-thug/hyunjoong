@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SOCIAL_LINK_MAP } from "@/constants";
 import type { Locale } from "@/i18n-config";
+import { shouldNoIndexDeployment } from "@/lib/indexing-policy";
 import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/site-config";
 
 export type LocaleAvailability = Partial<Record<Locale, boolean>>;
@@ -10,7 +11,6 @@ export const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
   en: "en_US",
 };
 
-/** Robots directives for every indexable page; noindex pages set their own. */
 export const INDEXABLE_ROBOTS = {
   index: true,
   follow: true,
@@ -18,6 +18,16 @@ export const INDEXABLE_ROBOTS = {
   "max-snippet": -1,
   "max-video-preview": -1,
 } as const;
+
+/**
+ * Robots directives for an indexable page. Preview and development
+ * deployments answer `X-Robots-Tag: noindex, nofollow` (next.config.ts), so
+ * the meta tag says the same there instead of contradicting the header.
+ */
+export const getIndexableRobots = () =>
+  shouldNoIndexDeployment()
+    ? ({ index: false, follow: false } as const)
+    : INDEXABLE_ROBOTS;
 
 export const RSS_MIME_TYPE = "application/rss+xml";
 

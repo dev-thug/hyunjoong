@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n-config";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import {
-  INDEXABLE_ROBOTS,
+  getIndexableRobots,
   buildBlogFeedTypes,
   buildHreflangLanguages,
   buildSocialMetadata,
@@ -50,7 +50,7 @@ export const buildLocalizedPageMetadata = ({
     title: absoluteTitle ? { absolute: title } : title,
     description,
     ...(keywords?.length ? { keywords: [...keywords] } : {}),
-    robots: noIndex ? ({ index: false, follow: true } as const) : INDEXABLE_ROBOTS,
+    robots: noIndex ? ({ index: false, follow: true } as const) : getIndexableRobots(),
     alternates: noIndex
       ? { canonical: null, languages: {} }
       : {

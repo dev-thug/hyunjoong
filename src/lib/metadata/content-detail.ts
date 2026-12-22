@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n-config";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import {
-  INDEXABLE_ROBOTS,
+  getIndexableRobots,
   buildBlogFeedTypes,
   buildHreflangLanguages,
   buildSocialMetadata,
@@ -52,7 +52,7 @@ export const buildContentDetailMetadata = ({
   return {
     title,
     description,
-    robots: noIndex ? ({ index: false, follow: false } as const) : INDEXABLE_ROBOTS,
+    robots: noIndex ? ({ index: false, follow: false } as const) : getIndexableRobots(),
     alternates: {
       canonical,
       languages: buildHreflangLanguages(baseUrl, path, availableLocales),

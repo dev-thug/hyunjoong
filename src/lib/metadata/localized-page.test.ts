@@ -4,6 +4,10 @@ import { buildLocalizedPageMetadata } from "./localized-page";
 import { INDEXABLE_ROBOTS } from "./shared";
 import { DEFAULT_OG_IMAGE, SITE_NAME, getSiteBaseUrl } from "@/lib/site-config";
 
+// The builders follow the deployment's noindex policy, so pin production:
+// Vercel also runs this suite while building preview deployments.
+process.env.VERCEL_ENV = "production";
+
 const baseUrl = getSiteBaseUrl();
 
 test("emits hreflang only for locales where a paginated route exists", () => {

@@ -49,7 +49,7 @@ test("keeps every home section in the initial HTML inside the main landmark", ()
 });
 
 test("marks the home page indexable with the shared robots directives", () => {
-  assert.match(readRoute("page.tsx"), /robots:\s*INDEXABLE_ROBOTS/);
+  assert.match(readRoute("page.tsx"), /robots:\s*getIndexableRobots\(\)/);
 });
 
 test("renders one main landmark per page through the shared page shell", () => {

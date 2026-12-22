@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildHreflangLanguages } from "./shared";
+import { buildContentDetailMetadata } from "./content-detail";
+import { buildLocalizedPageMetadata } from "./localized-page";
+import {
+  INDEXABLE_ROBOTS,
+  buildHreflangLanguages,
+  getIndexableRobots,
+} from "./shared";
+import { withVercelEnv } from "@/test-utils/with-vercel-env";
 
 const baseUrl = "https://hyunjoong.kim";
 
@@ -32,4 +39,36 @@ test("falls back to English as x-default when Korean is unavailable", () => {
 
 test("emits no alternates when no locale is available", () => {
   assert.deepEqual(buildHreflangLanguages(baseUrl, "/blog/none", {}), {});
+});
+
+test("states the same robots policy in the meta tag as the deployment's header", async () => {
+  await withVercelEnv("production", () => {
+    assert.equal(getIndexableRobots(), INDEXABLE_ROBOTS);
+  });
+
+  await withVercelEnv("preview", () => {
+    const noIndex = { index: false, follow: false };
+
+    assert.deepEqual(getIndexableRobots(), noIndex);
+    assert.deepEqual(
+      buildLocalizedPageMetadata({
+        lang: "ko",
+        path: "/blog",
+        title: "Blog",
+        description: "Posts",
+      }).robots,
+      noIndex
+    );
+    assert.deepEqual(
+      buildContentDetailMetadata({
+        lang: "en",
+        slug: "a-post",
+        section: "blog",
+        title: "A post",
+        description: "About a post",
+        availableLocales: { ko: true, en: true },
+      }).robots,
+      noIndex
+    );
+  });
 });

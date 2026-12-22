@@ -15,7 +15,7 @@ import {
 } from "@/lib/site-config";
 import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import {
-  INDEXABLE_ROBOTS,
+  getIndexableRobots,
   OPEN_GRAPH_LOCALE,
   buildHreflangLanguages,
 } from "@/lib/metadata/shared";
@@ -36,7 +36,7 @@ export async function generateMetadata({
     title: { absolute: searchMetadata.title },
     description: searchMetadata.description,
     keywords: [...searchMetadata.keywords],
-    robots: INDEXABLE_ROBOTS,
+    robots: getIndexableRobots(),
     alternates: {
       canonical: `${baseUrl}/${lang}`,
       languages: buildHreflangLanguages(baseUrl, ""),
