@@ -1,4 +1,4 @@
-import { Inter, Montserrat, Noto_Sans_KR } from "next/font/google";
+import { Inter, Montserrat } from "next/font/google";
 
 export const inter = Inter({
   variable: "--font-inter",
@@ -13,12 +13,4 @@ export const montserrat = Montserrat({
   display: "optional",
   subsets: ["latin"],
   weight: "variable",
-});
-
-export const notoSansKr = Noto_Sans_KR({
-  variable: "--font-noto-sans-kr",
-  subsets: ["latin"],
-  weight: ["400"],
-  display: "swap",
-  preload: false,
 });

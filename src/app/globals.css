@@ -3,17 +3,17 @@
 :root {
   /* Decorative heading opacity: >3:1 contrast for large text on #020202 (WCAG AA 1.4.3) */
   --heading-decorative-opacity: 0.4;
-  --font-korean-system: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR";
+  --font-korean-system: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR";
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), var(--font-korean-system), var(--font-noto-sans-kr), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-korean-system), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    var(--font-korean-system), var(--font-noto-sans-kr), monospace;
+    var(--font-korean-system), monospace;
 }
 
 body {
-  font-family: var(--font-inter), var(--font-korean-system), var(--font-noto-sans-kr), system-ui, sans-serif;
+  font-family: var(--font-inter), var(--font-korean-system), system-ui, sans-serif;
   background-color: #050505;
   color: #ffffff;
   overflow-x: hidden;
@@ -60,7 +60,7 @@ body {
 
 /* Font Classes */
 .font-montserrat {
-  font-family: var(--font-montserrat), var(--font-korean-system), var(--font-noto-sans-kr), sans-serif;
+  font-family: var(--font-montserrat), var(--font-korean-system), sans-serif;
 }
 
 .spotlight-copy::before {

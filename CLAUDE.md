@@ -125,7 +125,7 @@ Fonts are declared once in `src/app/fonts.ts`; `[lang]/layout.tsx` and `global-n
 
 - **Inter** (variable weight) — Body text, via CSS variable `--font-inter`
 - **Montserrat** (variable weight) — Headings and brand, via `--font-montserrat`
-- **Noto Sans KR** (400, not preloaded) — Korean webfont fallback after the system Korean fonts, via `--font-noto-sans-kr`
+- Korean text uses the visitor's system font (`--font-korean-system`, then the browser's own fallback). A Korean webfont costs about 80 KB of render-blocking CSS on every page, so none is loaded.
 
 ### Styling Conventions
 

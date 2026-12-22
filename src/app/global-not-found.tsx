@@ -1,7 +1,7 @@
 import "./globals.css";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { inter, montserrat, notoSansKr } from "@/app/fonts";
+import { inter, montserrat } from "@/app/fonts";
 import LocalizedNotFound from "@/components/layout/LocalizedNotFound";
 import { buildNotFoundMetadata } from "@/lib/metadata/not-found";
 import { getRequestLocale } from "@/lib/request-locale";
@@ -31,7 +31,7 @@ export default async function GlobalNotFound() {
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${montserrat.variable} ${notoSansKr.variable}`}
+      className={`${inter.variable} ${montserrat.variable}`}
     >
       <body>
         <LocalizedNotFound locale={locale} />

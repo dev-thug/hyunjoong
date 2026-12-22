@@ -1,4 +1,4 @@
-import { inter, montserrat, notoSansKr } from "@/app/fonts";
+import { inter, montserrat } from "@/app/fonts";
 import GlobalNavigationWrapper from "@/components/layout/GlobalNavigationWrapper";
 import { getPublicProfile } from "@/data/public-profile";
 import { i18n } from "@/i18n-config";
@@ -72,7 +72,7 @@ export default async function LangLayout({
   return (
     <html lang={lang} className="dark" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${montserrat.variable} ${notoSansKr.variable} antialiased`}
+        className={`${inter.variable} ${montserrat.variable} antialiased`}
       >
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:text-black">
           {lang === "ko" ? "본문으로 바로가기" : "Skip to main content"}

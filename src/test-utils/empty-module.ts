@@ -5,4 +5,4 @@ export default EmptyComponent;
 
 const font = () => ({ variable: "" });
 
-export { font as Inter, font as Montserrat, font as Noto_Sans_KR };
+export { font as Inter, font as Montserrat };
