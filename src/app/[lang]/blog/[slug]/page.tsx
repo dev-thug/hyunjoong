@@ -189,7 +189,7 @@ export default async function BlogPostPage({
       <article id="blog-post-content" className="blog-article">
         {/* 헤더 */}
         <header className="mb-12">
-          <Breadcrumbs lang={post.lang} items={[{ name: lang === "ko" ? "홈" : "Home", path: "/" + lang }, { name: lang === "ko" ? "기술 블로그" : "Blog", path: "/" + lang + "/blog" }, { name: post.title, path: "/" + post.lang + "/blog/" + slug }]} />
+          <Breadcrumbs lang={post.lang} items={[{ name: lang === "ko" ? "기술 블로그" : "Blog", path: "/" + lang + "/blog" }, { name: post.title, path: "/" + post.lang + "/blog/" + slug }]} />
 
           <div className="flex flex-wrap items-center gap-4 mb-4">
             <span

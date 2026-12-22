@@ -22,7 +22,6 @@ export default function BlogListing({
   query,
 }: BlogListingProps) {
   const breadcrumbItems = [
-    { name: lang === "ko" ? "홈" : "Home", path: `/${lang}` },
     {
       name: lang === "ko" ? "기술 블로그" : "Blog",
       path: `/${lang}/blog`,

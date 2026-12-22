@@ -126,7 +126,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         dangerouslySetInnerHTML={{ __html: projectJsonLdScript }}
       />
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl pb-8">
-        <Breadcrumbs lang={lang} items={[{ name: lang === "ko" ? "홈" : "Home", path: "/" + lang }, { name: dict.nav.projects, path: "/" + lang + "/projects" }, { name: project.title, path: "/" + lang + "/projects/" + slug }]} />
+        <Breadcrumbs lang={lang} items={[{ name: dict.nav.projects, path: "/" + lang + "/projects" }, { name: project.title, path: "/" + lang + "/projects/" + slug }]} />
 
         <header className="grid items-center gap-8 border-b border-white/10 pb-10 md:gap-12 md:pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="min-w-0">

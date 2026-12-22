@@ -77,7 +77,7 @@ export default async function ProfilePage({
         dangerouslySetInnerHTML={{ __html: profilePageJsonLdScript }}
       />
       <div>
-        <Breadcrumbs lang={lang} items={[{ name: lang === "ko" ? "홈" : "Home", path: "/" + lang }, { name: lang === "ko" ? "프로필" : "Profile", path: "/" + lang + "/profile" }]} />
+        <Breadcrumbs lang={lang} items={[{ name: lang === "ko" ? "프로필" : "Profile", path: "/" + lang + "/profile" }]} />
         <h1 className="sr-only">{profile.name + " | " + profile.jobTitle}</h1>
         {/* 헤더 */}
         <div className="mb-12 md:mb-16 pt-6 md:pt-8">

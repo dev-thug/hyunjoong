@@ -45,7 +45,7 @@ export default async function ProjectsPage({
 
   return (
     <main id="main-content" tabIndex={-1}>
-      <Breadcrumbs lang={lang} items={[{ name: lang === "ko" ? "홈" : "Home", path: "/" + lang }, { name: dict.nav.projects, path: "/" + lang + "/projects" }]} />
+      <Breadcrumbs lang={lang} items={[{ name: dict.nav.projects, path: "/" + lang + "/projects" }]} />
       {/* 헤더 */}
       <div className="mb-12 md:mb-16 pt-6 md:pt-8">
         <h1 className="text-5xl md:text-7xl lg:text-8xl font-light font-montserrat heading-decorative select-none">
