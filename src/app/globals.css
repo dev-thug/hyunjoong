@@ -86,13 +86,6 @@ body {
 
 /* Honor user motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -122,6 +115,14 @@ body {
 }
 .delay-1000 {
   animation-delay: 1s;
+}
+
+/* After the base rule: same specificity, so source order decides. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* Prose Custom Styling for MDX Content */
