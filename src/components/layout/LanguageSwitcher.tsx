@@ -8,6 +8,7 @@ import {
   type Locale,
 } from "@/i18n-config";
 import { Globe } from "lucide-react";
+import { getLanguageSwitchPath } from "./language-switch-path";
 
 const TARGET_LANGUAGE_LABEL: Record<Locale, string> = {
   ko: "한국어",
@@ -22,26 +23,24 @@ const LanguageSwitcher = ({ isScrolled = false }: LanguageSwitcherProps) => {
   const pathname = usePathname();
   const router = useRouter();
 
-  const segments = pathname.split("/");
-  const pathLocale = isSupportedLocale(segments[1]) ? segments[1] : undefined;
-  const currentLocale: Locale = pathLocale ?? i18n.defaultLocale;
+  const pathLocale = pathname.split("/")[1];
+  const currentLocale = isSupportedLocale(pathLocale)
+    ? pathLocale
+    : i18n.defaultLocale;
   const targetLocale: Locale = currentLocale === "ko" ? "en" : "ko";
   const targetLabel = TARGET_LANGUAGE_LABEL[targetLocale];
 
   const handleLanguageChange = () => {
-    let newPath: string;
-    if (pathLocale) {
-      newPath = [segments[0], targetLocale, ...segments.slice(2)].join("/");
-    } else {
-      // No locale segment in current path; build a fresh prefixed path.
-      const rest = pathname.replace(/^\/+/, "");
-      newPath = rest ? `/${targetLocale}/${rest}` : `/${targetLocale}`;
-    }
+    const alternates = document.querySelectorAll<HTMLLinkElement>(
+      'link[rel="alternate"][hreflang]'
+    );
+    const newPath = getLanguageSwitchPath(
+      pathname,
+      targetLocale,
+      Array.from(alternates, (link) => link.hreflang)
+    );
 
-    if (typeof document !== "undefined") {
-      document.cookie = `${LOCALE_COOKIE.name}=${targetLocale}; path=/; max-age=${LOCALE_COOKIE.maxAge}; samesite=lax`;
-    }
-
+    document.cookie = `${LOCALE_COOKIE.name}=${targetLocale}; path=/; max-age=${LOCALE_COOKIE.maxAge}; samesite=lax`;
     router.push(newPath);
   };
 
