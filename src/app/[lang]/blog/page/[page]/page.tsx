@@ -73,7 +73,7 @@ export async function generateMetadata({
     description: searchMetadata.description,
     keywords: searchMetadata.keywords,
     absoluteTitle: true,
-    canonicalPath,
+    path: canonicalPath,
     availableLocales:
       parsedPage >= 2
         ? { ko: pageExists(koPosts.length), en: pageExists(enPosts.length) }

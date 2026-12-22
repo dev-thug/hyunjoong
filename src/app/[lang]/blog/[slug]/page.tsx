@@ -68,7 +68,6 @@ export async function generateMetadata({
 
   return buildContentDetailMetadata({
     lang: currentPost.lang as Locale,
-    canonicalLang: currentPost.lang as Locale,
     slug,
     section: "blog",
     title: currentPost.title,

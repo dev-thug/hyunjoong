@@ -2,29 +2,24 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import robots from "./robots";
 import { getSiteBaseUrl } from "@/lib/site-config";
+import { withVercelEnv } from "@/test-utils/with-vercel-env";
 
-const withVercelEnv = (value: string | undefined, run: () => void) => {
-  const previous = process.env.VERCEL_ENV;
-  if (value === undefined) delete process.env.VERCEL_ENV;
-  else process.env.VERCEL_ENV = value;
-  try {
-    run();
-  } finally {
-    if (previous === undefined) delete process.env.VERCEL_ENV;
-    else process.env.VERCEL_ENV = previous;
-  }
-};
-
-test("keeps production crawl access public without inventing bot-specific policy", () => {
-  withVercelEnv("production", () => {
+test("keeps production crawl access public without inventing bot-specific policy", async () => {
+  await withVercelEnv("production", () => {
     const result = robots();
     assert.deepEqual(result.rules, [{ userAgent: "*", allow: "/" }]);
     assert.equal(result.sitemap, `${getSiteBaseUrl()}/sitemap.xml`);
   });
 });
 
-test("keeps previews crawlable so noindex headers can be observed", () => {
-  withVercelEnv("preview", () => {
+test("does not emit the non-standard Host directive", async () => {
+  await withVercelEnv("production", () => {
+    assert.deepEqual(Object.keys(robots()).sort(), ["rules", "sitemap"]);
+  });
+});
+
+test("keeps previews crawlable so noindex headers can be observed", async () => {
+  await withVercelEnv("preview", () => {
     const result = robots();
     assert.deepEqual(result.rules, [{ userAgent: "*", allow: "/" }]);
     assert.equal(result.sitemap, undefined);

@@ -1,5 +1,8 @@
+import { SOCIAL_LINK_MAP } from "@/constants";
 import { PUBLIC_PROFILE, getPublicProfile } from "@/data/public-profile";
 import type { Locale } from "@/i18n-config";
+import { shouldNoIndexDeployment } from "@/lib/indexing-policy";
+import { getDeveloperSearchMetadata } from "@/lib/metadata/developer-search";
 import { getAllPosts } from "@/lib/posts";
 import { getAllProjects } from "@/lib/projects";
 import { getSiteBaseUrl } from "@/lib/site-config";
@@ -31,14 +34,9 @@ const makeLink = (label: string, url: string, description?: string): string =>
     description ? `: ${normalizeInlineText(description)}` : ""
   }`;
 
-const sortPosts = (posts: readonly Post[], lang: Locale): Post[] =>
-  posts
-    .filter((post) => post.lang === lang && post.hidden !== true)
-    .slice()
-    .sort((left, right) => {
-      const dateOrder = right.date.localeCompare(left.date);
-      return dateOrder !== 0 ? dateOrder : left.slug.localeCompare(right.slug);
-    });
+// `getAllPosts` already returns newest-first order, which filtering preserves.
+const postsForLocale = (posts: readonly Post[], lang: Locale): Post[] =>
+  posts.filter((post) => post.lang === lang && post.hidden !== true);
 
 const projectsForLocale = (
   projects: readonly Project[],
@@ -83,7 +81,7 @@ const buildSummary = (data: AiDiscoveryData): string => {
   const { baseUrl } = data;
   const topics = PUBLIC_PROFILE.knowsAbout.map(normalizeInlineText).join(", ");
   const selectedPosts = (["ko", "en"] as const).flatMap((lang) =>
-    sortPosts(data.posts, lang).slice(0, 3).map((post) => formatPost(baseUrl, post))
+    postsForLocale(data.posts, lang).slice(0, 3).map((post) => formatPost(baseUrl, post))
   );
   const selectedProjects = (["ko", "en"] as const).flatMap((lang) =>
     projectsForLocale(data.projects, lang)
@@ -91,14 +89,20 @@ const buildSummary = (data: AiDiscoveryData): string => {
       .map((project) => formatProject(baseUrl, project))
   );
 
+  const sameAs = Object.values(SOCIAL_LINK_MAP)
+    .map((link) => `[${link.label}](${link.href})`)
+    .join(", ");
+
   return [
-    "# Hyunjoong Kim",
+    "# Hyunjoong Kim (김현중)",
     "",
-    "> The Korean-English engineering website of Hyunjoong Kim, a software engineer and founder of Specify. He independently operates Specify, Mamma, and Petty, connecting product planning, design, development, marketing, and sales. Project stories and articles document his first-hand engineering work.",
+    `> ${getDeveloperSearchMetadata("en", "home").description}`,
     "",
     `This is an optional discovery index. Crawler access is governed separately by [robots.txt](${baseUrl}/robots.txt). Publishing this file does not guarantee that a crawler will index or cite a page.`,
     "",
     `Topics: ${topics}.`,
+    "",
+    `Official profiles: ${sameAs}.`,
     "",
     "## Start here",
     ...buildProfileLinks(baseUrl),
@@ -128,7 +132,7 @@ const buildFullIndex = (data: AiDiscoveryData): string => {
   const lines = [
     "# Hyunjoong Kim — Complete Public-Page Index",
     "",
-    "> A complete index of public profile, project, and published article pages in Korean and English.",
+    "> A complete index of the public profile, project, and published article pages of Hyunjoong Kim (김현중), in Korean and English.",
     "",
     "This file lists page titles and summaries; it is not a full-text export. Follow each link for the canonical page and its complete content. Dates are labeled as publication dates; explicit editorial updates are labeled separately.",
     "",
@@ -139,7 +143,7 @@ const buildFullIndex = (data: AiDiscoveryData): string => {
   for (const lang of ["ko", "en"] as const) {
     const localeLabel = lang === "ko" ? "한국어" : "English";
     const projects = projectsForLocale(data.projects, lang);
-    const posts = sortPosts(data.posts, lang);
+    const posts = postsForLocale(data.posts, lang);
 
     lines.push("", `## ${localeLabel} projects`);
     if (projects.length === 0) {
@@ -159,11 +163,16 @@ const buildFullIndex = (data: AiDiscoveryData): string => {
   return `${lines.join("\n")}\n`;
 };
 
+// Lazy: each route reads one document, so only that one is built.
 export const buildAiDiscoveryDocuments = (
   data: AiDiscoveryData
 ): AiDiscoveryDocuments => ({
-  summary: buildSummary(data),
-  full: buildFullIndex(data),
+  get summary() {
+    return buildSummary(data);
+  },
+  get full() {
+    return buildFullIndex(data);
+  },
 });
 
 export const getAiDiscoveryData = async (): Promise<AiDiscoveryData> => {
@@ -174,3 +183,13 @@ export const getAiDiscoveryData = async (): Promise<AiDiscoveryData> => {
     projects,
   };
 };
+
+/** GET handler for one discovery document; non-production deployments serve an empty body. */
+export const createAiDiscoveryHandler =
+  (document: keyof AiDiscoveryDocuments) => async (): Promise<Response> =>
+    new Response(
+      shouldNoIndexDeployment()
+        ? ""
+        : buildAiDiscoveryDocuments(await getAiDiscoveryData())[document],
+      { headers: { "Content-Type": "text/plain; charset=utf-8" } }
+    );

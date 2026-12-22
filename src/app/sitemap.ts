@@ -1,20 +1,16 @@
 import { shouldNoIndexDeployment } from "@/lib/indexing-policy";
 import { MetadataRoute } from "next";
 import { PUBLIC_PROFILE_REVIEWED_AT } from "@/data/public-profile";
-import { BLOG_POSTS_PAGE_SIZE, getAllPosts } from "@/lib/posts";
+import { i18n, type Locale } from "@/i18n-config";
+import { parseContentDate } from "@/lib/content-date";
+import { buildHreflangLanguages } from "@/lib/metadata/shared";
+import { getAllPosts, getBlogPageCount } from "@/lib/posts";
 import { getAllProjects } from "@/lib/projects";
 import { getSiteBaseUrl } from "@/lib/site-config";
-export const revalidate = 3600;
 
-const toValidDate = (value?: string): Date | null => {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return null;
-  }
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(parsed.getTime()) &&
-    parsed.toISOString().slice(0, 10) === value
-    ? parsed
-    : null;
+const toValidDate = (value?: string): Date | undefined => {
+  const date = parseContentDate(value);
+  return date ? new Date(`${date}T00:00:00.000Z`) : undefined;
 };
 
 const getLatestProjectUpdateDate = (
@@ -49,10 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const allPosts = [...koPosts, ...enPosts];
   const allProjects = [...koProjects, ...enProjects];
-  const profileLastModified =
-    toValidDate(PUBLIC_PROFILE_REVIEWED_AT) ?? undefined;
-  const koProjectsLastModified = getLatestProjectUpdateDate(koProjects);
-  const enProjectsLastModified = getLatestProjectUpdateDate(enProjects);
+  const profileLastModified = toValidDate(PUBLIC_PROFILE_REVIEWED_AT);
 
   // Build sets for bilingual pair detection
   const koPostSlugs = new Set(koPosts.map((p) => p.slug));
@@ -61,173 +54,104 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const koProjectSlugs = new Set(koProjects.map((project) => project.slug));
   const enProjectSlugs = new Set(enProjects.map((project) => project.slug));
 
-  // Helper: build hreflang alternates for a per-locale content URL.
-  // Includes only locales where the slug exists. x-default points to the
-  // Korean version when present, otherwise to the English version.
-  const buildContentAlternates = (
-    section: "blog" | "projects",
-    slug: string,
-    hasKo: boolean,
-    hasEn: boolean
-  ): { languages: Record<string, string> } | undefined => {
-    const languages: Record<string, string> = {};
-    if (hasKo) languages.ko = `${baseUrl}/ko/${section}/${slug}`;
-    if (hasEn) languages.en = `${baseUrl}/en/${section}/${slug}`;
-    if (hasKo) {
-      languages["x-default"] = `${baseUrl}/ko/${section}/${slug}`;
-    } else if (hasEn) {
-      languages["x-default"] = `${baseUrl}/en/${section}/${slug}`;
-    }
-    if (Object.keys(languages).length === 0) return undefined;
-    return { languages };
-  };
-
-  // Static routes always exist in both locales
-  const staticAlternates = (path: string) => ({
-    languages: {
-      ko: `${baseUrl}/ko${path}`,
-      en: `${baseUrl}/en${path}`,
-      "x-default": `${baseUrl}/ko${path}`,
-    },
-  });
-
-  const buildPaginationAlternates = (
-    page: number,
-    hasKo: boolean,
-    hasEn: boolean
-  ): { languages: Record<string, string> } => {
-    const languages: Record<string, string> = {};
-    if (hasKo) languages.ko = `${baseUrl}/ko/blog/page/${page}`;
-    if (hasEn) languages.en = `${baseUrl}/en/blog/page/${page}`;
-    languages["x-default"] = hasKo
-      ? `${baseUrl}/ko/blog/page/${page}`
-      : `${baseUrl}/en/blog/page/${page}`;
-    return { languages };
-  };
-
-  // Static pages with their priorities and change frequencies
-  const staticPages: MetadataRoute.Sitemap = [
+  // Static routes exist in both locales. Only explicit review or update
+  // dates are lastModified signals.
+  const staticRoutes: ReadonlyArray<{
+    path: string;
+    changeFrequency: "weekly" | "monthly";
+    priority: number;
+    lastModified?: Record<Locale, Date | undefined>;
+  }> = [
+    { path: "", changeFrequency: "monthly", priority: 1.0 },
+    { path: "/blog", changeFrequency: "weekly", priority: 0.9 },
     {
-      url: `${baseUrl}/ko`,
-      changeFrequency: "monthly",
-      priority: 1.0,
-      alternates: staticAlternates(""),
-    },
-    {
-      url: `${baseUrl}/en`,
-      changeFrequency: "monthly",
-      priority: 1.0,
-      alternates: staticAlternates(""),
-    },
-    {
-      url: `${baseUrl}/ko/blog`,
+      path: "/projects",
       changeFrequency: "weekly",
       priority: 0.9,
-      alternates: staticAlternates("/blog"),
+      lastModified: {
+        ko: getLatestProjectUpdateDate(koProjects),
+        en: getLatestProjectUpdateDate(enProjects),
+      },
     },
     {
-      url: `${baseUrl}/en/blog`,
-      changeFrequency: "weekly",
-      priority: 0.9,
-      alternates: staticAlternates("/blog"),
-    },
-    {
-      url: `${baseUrl}/ko/projects`,
-      ...(koProjectsLastModified ? { lastModified: koProjectsLastModified } : {}),
-      changeFrequency: "weekly",
-      priority: 0.9,
-      alternates: staticAlternates("/projects"),
-    },
-    {
-      url: `${baseUrl}/en/projects`,
-      ...(enProjectsLastModified ? { lastModified: enProjectsLastModified } : {}),
-      changeFrequency: "weekly",
-      priority: 0.9,
-      alternates: staticAlternates("/projects"),
-    },
-    {
-      url: `${baseUrl}/ko/profile`,
-      lastModified: profileLastModified,
+      path: "/profile",
       changeFrequency: "monthly",
       priority: 0.7,
-      alternates: staticAlternates("/profile"),
+      lastModified: { ko: profileLastModified, en: profileLastModified },
     },
-    {
-      url: `${baseUrl}/en/profile`,
-      lastModified: profileLastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-      alternates: staticAlternates("/profile"),
-    },
-    {
-      url: `${baseUrl}/ko/contact`,
-      changeFrequency: "monthly",
-      priority: 0.7,
-      alternates: staticAlternates("/contact"),
-    },
-    {
-      url: `${baseUrl}/en/contact`,
-      changeFrequency: "monthly",
-      priority: 0.7,
-      alternates: staticAlternates("/contact"),
-    },
+    { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
   ];
+  const staticPages: MetadataRoute.Sitemap = staticRoutes.flatMap(
+    ({ path, changeFrequency, priority, lastModified }) =>
+      i18n.locales.map((lang) => ({
+        url: `${baseUrl}/${lang}${path}`,
+        ...(lastModified?.[lang] ? { lastModified: lastModified[lang] } : {}),
+        changeFrequency,
+        priority,
+        alternates: { languages: buildHreflangLanguages(baseUrl, path) },
+      }))
+  );
 
   // Only explicit editorial update dates are lastModified signals.
   const blogPages: MetadataRoute.Sitemap = allPosts.map((post) => {
     return {
       url: `${baseUrl}/${post.lang}/blog/${post.slug}`,
-      ...(post.updatedAt ? { lastModified: toValidDate(post.updatedAt) ?? undefined } : {}),
+      ...(post.updatedAt ? { lastModified: toValidDate(post.updatedAt) } : {}),
       changeFrequency: "monthly" as const,
       priority: 0.8,
-      alternates: buildContentAlternates(
-        "blog",
-        post.slug,
-        koPostSlugs.has(post.slug),
-        enPostSlugs.has(post.slug)
-      ),
+      alternates: {
+        languages: buildHreflangLanguages(baseUrl, `/blog/${post.slug}`, {
+          ko: koPostSlugs.has(post.slug),
+          en: enPostSlugs.has(post.slug),
+        }),
+      },
     };
   });
 
-  const koPageCount = Math.ceil(koPosts.length / BLOG_POSTS_PAGE_SIZE);
-  const enPageCount = Math.ceil(enPosts.length / BLOG_POSTS_PAGE_SIZE);
+  const pageCounts: Record<Locale, number> = {
+    ko: getBlogPageCount(koPosts.length),
+    en: getBlogPageCount(enPosts.length),
+  };
   const paginationPages: MetadataRoute.Sitemap = [];
-  for (let page = 2; page <= Math.max(koPageCount, enPageCount); page += 1) {
-    const hasKo = page <= koPageCount;
-    const hasEn = page <= enPageCount;
-    const alternates = buildPaginationAlternates(page, hasKo, hasEn);
-    if (hasKo) {
-      paginationPages.push({
-        url: `${baseUrl}/ko/blog/page/${page}`,
-        changeFrequency: "weekly",
-        priority: 0.6,
-        alternates,
-      });
-    }
-    if (hasEn) {
-      paginationPages.push({
-        url: `${baseUrl}/en/blog/page/${page}`,
-        changeFrequency: "weekly",
-        priority: 0.6,
-        alternates,
-      });
+  for (let page = 2; page <= Math.max(pageCounts.ko, pageCounts.en); page += 1) {
+    const available = { ko: page <= pageCounts.ko, en: page <= pageCounts.en };
+    const alternates = {
+      languages: buildHreflangLanguages(
+        baseUrl,
+        `/blog/page/${page}`,
+        available
+      ),
+    };
+    for (const lang of i18n.locales) {
+      if (available[lang]) {
+        paginationPages.push({
+          url: `${baseUrl}/${lang}/blog/page/${page}`,
+          changeFrequency: "weekly",
+          priority: 0.6,
+          alternates,
+        });
+      }
     }
   }
 
   // Project pages
   const projectPages: MetadataRoute.Sitemap = allProjects.map((project) => {
-    const lastModified = toValidDate(project.updatedAt) ?? undefined;
+    const lastModified = toValidDate(project.updatedAt);
     return {
       url: `${baseUrl}/${project.lang}/projects/${project.slug}`,
       ...(lastModified ? { lastModified } : {}),
       changeFrequency: "monthly" as const,
       priority: 0.8,
-      alternates: buildContentAlternates(
-        "projects",
-        project.slug,
-        koProjectSlugs.has(project.slug),
-        enProjectSlugs.has(project.slug)
-      ),
+      alternates: {
+        languages: buildHreflangLanguages(
+          baseUrl,
+          `/projects/${project.slug}`,
+          {
+            ko: koProjectSlugs.has(project.slug),
+            en: enProjectSlugs.has(project.slug),
+          }
+        ),
+      },
     };
   });
 

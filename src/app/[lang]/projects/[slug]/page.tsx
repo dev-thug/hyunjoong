@@ -53,7 +53,6 @@ export async function generateMetadata({
 
   return buildContentDetailMetadata({
     lang,
-    canonicalLang: lang,
     slug,
     section: "projects",
     title: project.title,
