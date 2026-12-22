@@ -1,63 +1,32 @@
-import { match as matchLocale } from '@formatjs/intl-localematcher';
-import Negotiator from 'negotiator';
 import { NextRequest, NextResponse } from 'next/server';
-import { i18n, type Locale } from './i18n-config';
-import { getLocaleFromPathname } from './lib/pathname-locale';
+import { i18n, isSupportedLocale, LOCALE_COOKIE } from './i18n-config';
+import { negotiateLocale } from './lib/accept-language';
 import { resolveBlogSearchRoute } from './lib/blog-search-routing';
-
-const getLocale = (request: NextRequest): string => {
-  const acceptLanguage = request.headers.get("accept-language") ?? "";
-  const negotiatorHeaders: Record<string, string> = {
-    "accept-language": acceptLanguage,
-  };
-
-  const locales = [...i18n.locales];
-  const languages = new Negotiator({ headers: negotiatorHeaders }).languages(
-    locales
-  );
-
-  return matchLocale(languages, locales, i18n.defaultLocale);
-};
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
-  if (pathname.startsWith("/_next") || pathname.startsWith("/api") || pathname.startsWith("/_vercel")) {
-    return NextResponse.next();
-  }
-
-  // Check if there is any supported locale in the pathname
-  const hasLocalePrefix = i18n.locales.some(
+  const pathLocale = i18n.locales.find(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
   );
-  const pathnameIsMissingLocale = !hasLocalePrefix;
 
   // Redirect if there is no locale
-  if (pathnameIsMissingLocale) {
-    const startedAt = Date.now();
-    const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
-    const isValidCookie =
-      cookieLocale && (i18n.locales as readonly string[]).includes(cookieLocale);
-    const locale = isValidCookie ? (cookieLocale as Locale) : getLocale(request);
+  if (!pathLocale) {
+    const cookieLocale = request.cookies.get(LOCALE_COOKIE.name)?.value;
+    const locale = isSupportedLocale(cookieLocale)
+      ? cookieLocale
+      : negotiateLocale(request.headers.get("accept-language"));
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname =
       pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
     const response = NextResponse.redirect(redirectUrl);
-    response.cookies.set('NEXT_LOCALE', locale, {
+    response.cookies.set(LOCALE_COOKIE.name, locale, {
       path: '/',
-      maxAge: 60 * 60 * 24 * 365,
+      maxAge: LOCALE_COOKIE.maxAge,
       sameSite: 'lax',
     });
-    const duration = Date.now() - startedAt;
-    response.headers.set("x-locale-redirect", "1");
-    response.headers.append(
-      "Server-Timing",
-      `locale_redirect;desc="locale redirect";dur=${duration}`
-    );
     return response;
   }
 
-  const requestLocale = getLocaleFromPathname(pathname);
   const blogSearchDecision = resolveBlogSearchRoute(
     pathname,
     request.nextUrl.searchParams.getAll("q")
@@ -74,7 +43,7 @@ export function proxy(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-request-locale", requestLocale);
+  requestHeaders.set("x-request-locale", pathLocale);
 
   if (blogSearchDecision?.type === "rewrite") {
     const rewriteUrl = request.nextUrl.clone();
@@ -94,6 +63,6 @@ export const config = {
   // select a server-rendered language. Internal/API/static paths, including
   // root machine-readable text/XML routes and image files, stay excluded.
   matcher: [
-    "/((?!api|_next|_vercel|favicon.ico|.*\\.(?:avif|bmp|css|gif|ico|jpe?g|js|map|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)).*)",
+    "/((?!api(?:/|$)|_next/|_vercel/|.*\\.(?:avif|bmp|css|gif|ico|jpe?g|js|map|mjs|png|svg|txt|webmanifest|webp|woff2?|xml)$).*)",
   ],
 };

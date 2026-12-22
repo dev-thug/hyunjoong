@@ -1,7 +1,12 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { i18n, type Locale } from "@/i18n-config";
+import {
+  i18n,
+  isSupportedLocale,
+  LOCALE_COOKIE,
+  type Locale,
+} from "@/i18n-config";
 import { Globe } from "lucide-react";
 
 const TARGET_LANGUAGE_LABEL: Record<Locale, string> = {
@@ -13,26 +18,20 @@ interface LanguageSwitcherProps {
   readonly isScrolled?: boolean;
 }
 
-const isLocale = (value: string): value is Locale =>
-  (i18n.locales as readonly string[]).includes(value);
-
 const LanguageSwitcher = ({ isScrolled = false }: LanguageSwitcherProps) => {
   const pathname = usePathname();
   const router = useRouter();
 
-  const firstSegment = pathname.split("/")[1] ?? "";
-  const currentLocale: Locale = isLocale(firstSegment)
-    ? firstSegment
-    : i18n.defaultLocale;
+  const segments = pathname.split("/");
+  const pathLocale = isSupportedLocale(segments[1]) ? segments[1] : undefined;
+  const currentLocale: Locale = pathLocale ?? i18n.defaultLocale;
   const targetLocale: Locale = currentLocale === "ko" ? "en" : "ko";
   const targetLabel = TARGET_LANGUAGE_LABEL[targetLocale];
 
   const handleLanguageChange = () => {
-    const segments = pathname.split("/");
     let newPath: string;
-    if (isLocale(segments[1] ?? "")) {
-      segments[1] = targetLocale;
-      newPath = segments.join("/") || `/${targetLocale}`;
+    if (pathLocale) {
+      newPath = [segments[0], targetLocale, ...segments.slice(2)].join("/");
     } else {
       // No locale segment in current path; build a fresh prefixed path.
       const rest = pathname.replace(/^\/+/, "");
@@ -40,7 +39,7 @@ const LanguageSwitcher = ({ isScrolled = false }: LanguageSwitcherProps) => {
     }
 
     if (typeof document !== "undefined") {
-      document.cookie = `NEXT_LOCALE=${targetLocale}; path=/; max-age=31536000; samesite=lax`;
+      document.cookie = `${LOCALE_COOKIE.name}=${targetLocale}; path=/; max-age=${LOCALE_COOKIE.maxAge}; samesite=lax`;
     }
 
     router.push(newPath);

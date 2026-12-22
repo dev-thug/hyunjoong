@@ -1,4 +1,4 @@
-import type { ContactFieldErrors } from "./validation";
+import { isRecord, type ContactValidationMessages } from "./validation";
 
 export type ContactApiLocale = "ko" | "en";
 
@@ -8,14 +8,7 @@ export interface ContactApiMessages {
   readonly invalidInput: string;
   readonly requestTooLarge: string;
   readonly rateLimited: string;
-  readonly validation: Required<ContactFieldErrors> & {
-    readonly nameTooShort: string;
-    readonly nameTooLong: string;
-    readonly contactTooShort: string;
-    readonly contactTooLong: string;
-    readonly messageTooShort: string;
-    readonly messageTooLong: string;
-  };
+  readonly validation: ContactValidationMessages;
 }
 
 const CONTACT_API_MESSAGES: Record<ContactApiLocale, ContactApiMessages> = {
@@ -56,10 +49,6 @@ const CONTACT_API_MESSAGES: Record<ContactApiLocale, ContactApiMessages> = {
       messageTooLong: "Please enter 2000 characters or fewer for your message.",
     },
   },
-};
-
-const isRecord = (value: unknown): value is Record<string, unknown> => {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
 export const getContactApiMessages = (

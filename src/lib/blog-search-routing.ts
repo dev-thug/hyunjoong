@@ -1,10 +1,13 @@
+import { i18n } from "@/i18n-config";
 import { parseSearchQuery } from "@/lib/search-query";
 
 export type BlogSearchRouteDecision =
   | { readonly type: "rewrite"; readonly pathname: string; readonly query: string }
   | { readonly type: "redirect"; readonly pathname: string; readonly query?: string };
 
-const LOCALIZED_BLOG_ROUTE = /^\/(ko|en)\/blog(?:\/page\/([^/]+)|\/search)?$/;
+const LOCALIZED_BLOG_ROUTE = new RegExp(
+  `^/(${i18n.locales.join("|")})/blog(?:/page/([^/]+)|/search)?$`
+);
 
 export const resolveBlogSearchRoute = (
   pathname: string,

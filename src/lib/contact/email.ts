@@ -21,6 +21,6 @@ export const sendContactEmail = async (
   });
 
   if (error) {
-    throw new Error("Failed to send contact email");
+    throw new Error("Failed to send contact email", { cause: error });
   }
 };

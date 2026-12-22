@@ -1,7 +1,5 @@
 import { CONTACT_FIELD_LIMITS } from "./field-limits";
 
-export { CONTACT_FIELD_LIMITS };
-
 export interface ContactPayload {
   readonly name: string;
   readonly contact: string;
@@ -38,19 +36,9 @@ export type ContactValidationResult =
       readonly fieldErrors: ContactFieldErrors;
     };
 
-const DEFAULT_VALIDATION_MESSAGES: ContactValidationMessages = {
-  name: "이름을 입력해 주세요.",
-  nameTooShort: "이름은 2자 이상 입력해 주세요.",
-  nameTooLong: "이름은 80자 이하로 입력해 주세요.",
-  contact: "연락처를 입력해 주세요.",
-  contactTooShort: "연락처는 3자 이상 입력해 주세요.",
-  contactTooLong: "연락처는 120자 이하로 입력해 주세요.",
-  message: "문의 내용을 입력해 주세요.",
-  messageTooShort: "문의 내용은 10자 이상 입력해 주세요.",
-  messageTooLong: "문의 내용은 2000자 이하로 입력해 주세요.",
-};
+const CONTACT_FIELDS = ["name", "contact", "message"] as const;
 
-const isRecord = (value: unknown): value is Record<string, unknown> => {
+export const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 };
 
@@ -67,58 +55,21 @@ const getTrimmedString = (
   return value.trim();
 };
 
-const validateName = (
-  name: string,
+const validateField = (
+  field: (typeof CONTACT_FIELDS)[number],
+  value: string,
   messages: ContactValidationMessages
 ): string | undefined => {
-  if (!name) {
-    return messages.name;
+  if (!value) {
+    return messages[field];
   }
 
-  if (name.length < CONTACT_FIELD_LIMITS.nameMinLength) {
-    return messages.nameTooShort;
+  if (value.length < CONTACT_FIELD_LIMITS[`${field}MinLength`]) {
+    return messages[`${field}TooShort`];
   }
 
-  if (name.length > CONTACT_FIELD_LIMITS.nameMaxLength) {
-    return messages.nameTooLong;
-  }
-
-  return undefined;
-};
-
-const validateContact = (
-  contact: string,
-  messages: ContactValidationMessages
-): string | undefined => {
-  if (!contact) {
-    return messages.contact;
-  }
-
-  if (contact.length < CONTACT_FIELD_LIMITS.contactMinLength) {
-    return messages.contactTooShort;
-  }
-
-  if (contact.length > CONTACT_FIELD_LIMITS.contactMaxLength) {
-    return messages.contactTooLong;
-  }
-
-  return undefined;
-};
-
-const validateMessage = (
-  message: string,
-  messages: ContactValidationMessages
-): string | undefined => {
-  if (!message) {
-    return messages.message;
-  }
-
-  if (message.length < CONTACT_FIELD_LIMITS.messageMinLength) {
-    return messages.messageTooShort;
-  }
-
-  if (message.length > CONTACT_FIELD_LIMITS.messageMaxLength) {
-    return messages.messageTooLong;
+  if (value.length > CONTACT_FIELD_LIMITS[`${field}MaxLength`]) {
+    return messages[`${field}TooLong`];
   }
 
   return undefined;
@@ -126,40 +77,27 @@ const validateMessage = (
 
 export const validateContactPayload = (
   payload: unknown,
-  messages: ContactValidationMessages = DEFAULT_VALIDATION_MESSAGES
+  messages: ContactValidationMessages
 ): ContactValidationResult => {
-  if (!isRecord(payload)) {
-    return {
-      ok: false,
-      fieldErrors: {
-        name: messages.name,
-        contact: messages.contact,
-        message: messages.message,
-      },
-    };
-  }
-
+  const record = isRecord(payload) ? payload : {};
   const data: ContactPayload = {
-    name: getTrimmedString(payload, "name"),
-    contact: getTrimmedString(payload, "contact"),
-    message: getTrimmedString(payload, "message"),
-    company: getTrimmedString(payload, "company"),
+    name: getTrimmedString(record, "name"),
+    contact: getTrimmedString(record, "contact"),
+    message: getTrimmedString(record, "message"),
+    company: getTrimmedString(record, "company"),
   };
 
-  const fieldErrors: ContactFieldErrors = {
-    name: validateName(data.name, messages),
-    contact: validateContact(data.contact, messages),
-    message: validateMessage(data.message, messages),
-  };
+  const fieldErrors: ContactFieldErrors = Object.fromEntries(
+    CONTACT_FIELDS.flatMap((field) => {
+      const error = validateField(field, data[field], messages);
+      return error ? [[field, error] as const] : [];
+    })
+  );
 
-  const activeFieldErrors = Object.fromEntries(
-    Object.entries(fieldErrors).filter(([, error]) => error)
-  ) as ContactFieldErrors;
-
-  if (Object.keys(activeFieldErrors).length > 0) {
+  if (Object.keys(fieldErrors).length > 0) {
     return {
       ok: false,
-      fieldErrors: activeFieldErrors,
+      fieldErrors,
     };
   }
 
