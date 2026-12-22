@@ -106,7 +106,12 @@ test("a collection fails loudly instead of looking empty when content cannot be 
   const { directory, write, load } = await createCollection(t, "test");
   await write("a.ko.mdx", "order:1");
   await fs.mkdir(path.join(directory, "unreadable.ko.mdx"));
-  await assert.rejects(load(), /EISDIR/);
+  await assert.rejects(load(), (error: Error) => {
+    // The error names the entry; the underlying EISDIR alone does not.
+    assert.match(error.message, /unreadable\.ko\.mdx/);
+    assert.match(String(error.cause), /EISDIR/);
+    return true;
+  });
 
   await fs.rm(directory, { recursive: true });
   await assert.rejects(load(), /ENOENT/);
@@ -125,7 +130,7 @@ test("production loads a collection once per process and retries after a failure
   const { directory, write, load, reads } = await createCollection(t, "production");
   await write("a.ko.mdx", "order:1");
   await fs.mkdir(path.join(directory, "pending.ko.mdx"));
-  await assert.rejects(load(), /EISDIR/);
+  await assert.rejects(load(), /pending\.ko\.mdx/);
 
   await fs.rmdir(path.join(directory, "pending.ko.mdx"));
   const [first, second] = await Promise.all([load(), load()]);

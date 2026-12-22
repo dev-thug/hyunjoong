@@ -28,6 +28,23 @@ export interface ContentMetadataIssue {
 
 type Report = (level: ContentMetadataIssue["level"], message: string) => void;
 
+/**
+ * 사이트는 `.mdx`만 로드한다. `.md`로 저장된 글은 조용히 발행되지 않으므로
+ * 본문을 읽기 전에 이름만으로 막는다.
+ */
+export const validateContentEntryName = (
+  fileName: string
+): ContentMetadataIssue[] =>
+  fileName.endsWith(".md")
+    ? [
+        {
+          level: "ERROR",
+          message:
+            ".md 파일은 사이트에 로드되지 않습니다. {slug}.{lang}.mdx 로 저장하세요.",
+        },
+      ]
+    : [];
+
 export const validateContentFile = (
   fileName: string,
   source: string,

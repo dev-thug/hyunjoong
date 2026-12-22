@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import type { Post } from "@/types/blog";
 import {
   BLOG_POSTS_PAGE_SIZE,
+  filterPosts,
   getAllPosts,
   getAvailablePostLocales,
   getBlogPageCount,
@@ -9,6 +11,7 @@ import {
   getPostSourceBySlug,
   getPostsPage,
   parsePost,
+  searchPosts,
 } from "./posts";
 
 const source = (overrides: Record<string, string> = {}): string => {
@@ -150,4 +153,61 @@ test("search matches title, excerpt, category and keywords case-insensitively", 
   assert.deepEqual(result, { items: expected, currentPage: 1, totalPages: 1, totalItems: expected.length });
   assert.equal((await getPostsPage("en", 1, Number.MAX_SAFE_INTEGER, "zz-no-such-topic-zz")).totalItems, 0);
   assert.deepEqual((await getPostsPage("en", 1, Number.MAX_SAFE_INTEGER, "   ")).items, posts);
+});
+
+// The published content has no hidden post and no keyword-only search hit, so
+// the filters are pinned with fixtures instead of the real collection.
+const fixturePost = (slug: string, overrides: Partial<Post> = {}): Post => ({
+  slug,
+  lang: "ko",
+  title: `Title of ${slug}`,
+  excerpt: "Plain excerpt",
+  category: "Engineering",
+  date: "2026-08-09",
+  readTime: "5 min",
+  ...overrides,
+});
+
+test("hidden posts are listed only on request, and never across locales", () => {
+  const posts = [
+    fixturePost("public-ko"),
+    fixturePost("hidden-ko", { hidden: true }),
+    fixturePost("public-en", { lang: "en" }),
+    fixturePost("hidden-en", { lang: "en", hidden: true }),
+  ];
+  const slugs = (result: readonly Post[]) => result.map((post) => post.slug);
+
+  assert.deepEqual(slugs(filterPosts(posts, "ko")), ["public-ko"]);
+  assert.deepEqual(slugs(filterPosts(posts, "ko", true)), ["public-ko", "hidden-ko"]);
+  assert.deepEqual(slugs(filterPosts(posts)), ["public-ko", "public-en"]);
+  assert.deepEqual(slugs(filterPosts(posts, undefined, true)), slugs(posts));
+  assert.deepEqual(filterPosts(posts, "fr", true), []);
+});
+
+test("search finds a post by a keyword that appears nowhere else", () => {
+  const posts = [
+    fixturePost("by-keyword", { keywords: ["Observability"] }),
+    fixturePost("by-category", { category: "Insight" }),
+    fixturePost("by-excerpt", { excerpt: "Notes on tracing" }),
+    fixturePost("unrelated"),
+  ];
+  const slugs = (query: string) => searchPosts(posts, query).map((post) => post.slug);
+
+  assert.deepEqual(slugs("  OBSERVABILITY "), ["by-keyword"]);
+  assert.deepEqual(slugs("insight"), ["by-category"]);
+  assert.deepEqual(slugs("tracing"), ["by-excerpt"]);
+  assert.deepEqual(slugs("title of unrelated"), ["unrelated"]);
+  assert.deepEqual(slugs("zz-no-such-topic-zz"), []);
+  assert.equal(searchPosts(posts, "   "), posts);
+});
+
+test("a post published in one locale only reports just that locale", async () => {
+  const koSlugs = new Set((await getAllPosts("ko")).map((post) => post.slug));
+  const enSlugs = new Set((await getAllPosts("en")).map((post) => post.slug));
+  const koOnly = [...koSlugs].find((slug) => !enSlugs.has(slug));
+  const paired = [...koSlugs].find((slug) => enSlugs.has(slug));
+  assert.ok(koOnly && paired);
+
+  assert.deepEqual(await getAvailablePostLocales(koOnly), ["ko"]);
+  assert.deepEqual((await getAvailablePostLocales(paired)).sort(), ["en", "ko"]);
 });

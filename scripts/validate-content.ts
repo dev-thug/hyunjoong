@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import {
+  validateContentEntryName,
   validatePostFile,
   validateProjectFile,
   type ContentMetadataIssue,
@@ -23,12 +24,16 @@ const validateDirectory = async (
 ): Promise<ValidationIssue[]> => {
   const directoryPath = path.join(ROOT_DIR, relativeDirectory);
   const files = await fs.readdir(directoryPath);
-  const targetFiles = files.filter((fileName) => fileName.endsWith(".mdx"));
   const issueGroups = await Promise.all(
-    targetFiles.map(async (fileName) => {
-      const source = await fs.readFile(path.join(directoryPath, fileName), "utf8");
+    files.map(async (fileName) => {
+      const issues = fileName.endsWith(".mdx")
+        ? validator(
+            fileName,
+            await fs.readFile(path.join(directoryPath, fileName), "utf8")
+          )
+        : validateContentEntryName(fileName);
       const filePath = path.join(relativeDirectory, fileName);
-      return validator(fileName, source).map((issue) => ({ ...issue, filePath }));
+      return issues.map((issue) => ({ ...issue, filePath }));
     })
   );
   return issueGroups.flat();

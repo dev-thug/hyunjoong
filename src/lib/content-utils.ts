@@ -178,7 +178,14 @@ export function createContentLoader<Entry>(
       .map(parseContentFileName)
       .filter((item): item is ContentIdentifier => item !== null);
     const sources = await Promise.all(
-      identifiers.map(({ slug, lang }) => read(slug, lang))
+      identifiers.map(({ slug, lang }) =>
+        read(slug, lang).catch((cause: unknown) => {
+          throw new Error(
+            `Cannot read content file ${slug}.${lang}.mdx in ${directory}`,
+            { cause }
+          );
+        })
+      )
     );
 
     return identifiers

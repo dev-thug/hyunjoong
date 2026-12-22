@@ -112,16 +112,37 @@ const loadPosts = createContentLoader(
 export const getAllPosts = async (
   lang?: string,
   { includeHidden = false }: { includeHidden?: boolean } = {}
-): Promise<Post[]> => {
-  if (lang !== undefined && !isSupportedLocale(lang)) {
-    return [];
-  }
+): Promise<Post[]> => filterPosts(await loadPosts(), lang, includeHidden);
 
-  return (await loadPosts()).filter(
-    (post) =>
-      (lang === undefined || post.lang === lang) &&
-      (includeHidden || !post.hidden)
-  );
+/** 로케일과 공개 여부로 거른 목록. 지원하지 않는 로케일은 빈 목록. */
+export const filterPosts = (
+  posts: readonly Post[],
+  lang?: string,
+  includeHidden = false
+): Post[] =>
+  lang !== undefined && !isSupportedLocale(lang)
+    ? []
+    : posts.filter(
+        (post) =>
+          (lang === undefined || post.lang === lang) &&
+          (includeHidden || !post.hidden)
+      );
+
+/** 제목·요약·카테고리·키워드를 대소문자 구분 없이 검색. 빈 검색어는 전체 목록. */
+export const searchPosts = (
+  posts: readonly Post[],
+  searchQuery = ""
+): readonly Post[] => {
+  const query = searchQuery.trim().toLowerCase();
+
+  return query
+    ? posts.filter((post) =>
+        [post.title, post.excerpt, post.category, ...(post.keywords ?? [])]
+          .join(" ")
+          .toLowerCase()
+          .includes(query)
+      )
+    : posts;
 };
 
 /**
@@ -151,16 +172,7 @@ export const getPostsPage = async (
   pageSize: number = BLOG_POSTS_PAGE_SIZE,
   searchQuery?: string
 ): Promise<PaginatedPostsResult> => {
-  const query = (searchQuery ?? "").trim().toLowerCase();
-  const posts = await getAllPosts(lang);
-  const matches = query
-    ? posts.filter((post) =>
-        [post.title, post.excerpt, post.category, ...(post.keywords ?? [])]
-          .join(" ")
-          .toLowerCase()
-          .includes(query)
-      )
-    : posts;
+  const matches = searchPosts(await getAllPosts(lang), searchQuery);
   const size = Number.isFinite(pageSize)
     ? Math.max(1, Math.trunc(pageSize))
     : BLOG_POSTS_PAGE_SIZE;

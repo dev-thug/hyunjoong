@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getProjectSourceBySlug, parseProject, parseProjectMetrics } from "./projects";
+import {
+  getAllProjects,
+  getAvailableProjectLocales,
+  getProjectBySlug,
+  getProjectSourceBySlug,
+  parseProject,
+  parseProjectMetrics,
+} from "./projects";
 import { extractTocItems } from "./toc";
 
 test("project reading navigation uses the document's actual section headings", async () => {
@@ -18,7 +25,6 @@ test("project source lookup rejects path traversal and unsupported locales", asy
 });
 
 test("published project metadata exposes its explicitly reviewed update date", async () => {
-  const { getAllProjects } = await import("./projects");
   for (const lang of ["ko", "en"]) {
     const projects = await getAllProjects(lang);
     assert.ok(projects.length > 0);
@@ -76,4 +82,21 @@ test("rejects projects with missing fields or a locale that contradicts the file
 test("distinguishes a missing metrics array from one without parseable entries", () => {
   assert.equal(parseProjectMetrics('title: "No metrics",'), undefined);
   assert.deepEqual(parseProjectMetrics('metrics: [{ label: "Users" }],'), []);
+});
+
+test("project listings are split by locale and name the locales a project exists in", async () => {
+  const everything = await getAllProjects();
+  const ko = await getAllProjects("ko");
+  const en = await getAllProjects("en");
+
+  assert.ok(ko.length > 0 && en.length > 0);
+  assert.ok(ko.every((project) => project.lang === "ko"));
+  assert.ok(en.every((project) => project.lang === "en"));
+  assert.equal(everything.length, ko.length + en.length);
+  assert.deepEqual(await getAllProjects("fr"), []);
+
+  assert.deepEqual(await getProjectBySlug(ko[0].slug, "ko"), ko[0]);
+  assert.equal(await getProjectBySlug(ko[0].slug, "fr"), null);
+  assert.deepEqual((await getAvailableProjectLocales(ko[0].slug)).sort(), ["en", "ko"]);
+  assert.deepEqual(await getAvailableProjectLocales("missing-project"), []);
 });

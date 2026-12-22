@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parsePost } from "../src/lib/posts";
 import {
+  validateContentEntryName,
   validateContentFile,
   validatePostFile,
   validateProjectFile,
@@ -52,6 +53,15 @@ test("rejects file names the runtime loader would silently skip", () => {
   for (const fileName of ["My_Post.ko.mdx", "reliable.agents.ko.mdx", "reliable-agents.fr.mdx", "reliable-agents.mdx"]) {
     assert.match(errors(validatePostFile(fileName, post())).join("\n"), /파일명/, fileName);
     assert.match(errors(validateProjectFile(fileName, project())).join("\n"), /파일명/, fileName);
+  }
+});
+
+test("rejects .md entries, which the site never loads, and leaves other entries alone", () => {
+  for (const fileName of ["reliable-agents.ko.md", "README.md"]) {
+    assert.match(errors(validateContentEntryName(fileName)).join("\n"), /\.md 파일/, fileName);
+  }
+  for (const fileName of ["reliable-agents.ko.mdx", ".DS_Store", ".gitkeep"]) {
+    assert.deepEqual(validateContentEntryName(fileName), [], fileName);
   }
 });
 
